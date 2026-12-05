@@ -167,11 +167,13 @@ net.setHandlers({
     return plano.teams[slot];
   },
   onPeerJoined: (slot, name) => {
-    if (slot != null && name) state.names[slot] = safe(name, `Jogador ${slot + 1}`);
     state.count = Math.min(6, 1 + net.connectedCount());
-    $('roomStatus').textContent = `👥 ${net.connectedCount()} amigo(s) conectado(s). Pode clicar em "Jogar" quando quiser!`;
     updateOnlineLobbyUI();
+    // makePlayers() reconstrói os cartões e pode restaurar os valores padrão do slot.
+    // Por isso, aplica nome recebido DEPOIS de reconstruir os jogadores.
     makePlayers();
+    if (slot != null && name) state.names[slot] = safe(name, `Jogador ${slot + 1}`);
+    $('roomStatus').textContent = `👥 ${net.connectedCount()} amigo(s) conectado(s). Pode clicar em "Jogar" quando quiser!`;
     $('startFromHostPanel').classList.add('waitingPulse'); // chama atenção: tem gente esperando
     updateReadyDisplay();
     broadcastOnlineLobby();
