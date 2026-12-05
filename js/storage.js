@@ -293,11 +293,15 @@ export function saveHunterSettings(settings) {
 
 // Formata milissegundos num texto amigável tipo "2h 15min" ou "38min"
 export function formatPlaytime(ms) {
-  const totalMinutes = Math.floor(ms / 60000);
+  const milissegundos = Math.max(0, Number(ms) || 0);
+  const totalSeconds = Math.floor(milissegundos / 1000);
+  const totalMinutes = Math.floor(milissegundos / 60000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   if (hours > 0) return `${hours}h ${minutes}min`;
-  return `${minutes}min`;
+  if (totalMinutes > 0) return `${minutes}min`;
+  if (totalSeconds > 0) return `${totalSeconds}s`;
+  return '0min';
 }
 
 // Data da última vez que jogou + sequência de dias seguidos jogando — melhoria #14/#17
