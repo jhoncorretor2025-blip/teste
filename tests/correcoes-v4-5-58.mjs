@@ -2,7 +2,7 @@
 import { RAIZ, novoRelatorio, criarJanela, ativar, importarDe, esperar } from './_ambiente.mjs';
 
 const ENTRADA = 'js/main_stable_342.js';
-const $ = (w, id) => w.document.getElementById(id);
+const $ = (id) => w.document.getElementById(id);
 const r = novoRelatorio();
 
 const w = criarJanela();
