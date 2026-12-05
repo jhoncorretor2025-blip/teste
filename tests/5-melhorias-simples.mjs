@@ -20,6 +20,8 @@ function novaPartidaLocal(numJogadores = 2) {
   state.running = false;
   mudar('mapSize', 'medium'); mudar('count', String(numJogadores)); mudar('boardTheme', 'void');
   loop.startGame();
+  // Estes cenários testam morte manual; removemos a proteção inicial intencionalmente.
+  state.spawnProtectionUntil = Array(6).fill(0);
   state.paused = true;
 }
 
