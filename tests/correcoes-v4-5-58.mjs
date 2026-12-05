@@ -78,5 +78,7 @@ for (const achievement of config.ACHIEVEMENTS.slice(0, 15)) {
 r.check('a patente acompanha 15 conquistas desbloqueadas', $('achievementRankPoints').textContent === '15', $('achievementRankPoints').textContent);
 r.check('15 conquistas correspondem à patente Combatente de Prata', $('achievementRankName').textContent === 'Combatente de Prata', $('achievementRankName').textContent);
 r.check('a segunda aparição aceita 32 segundos com passo de 1', $('hunterDuration2').step === '1' && $('hunterDuration2').value === '32', `step=${$('hunterDuration2').step}, valor=${$('hunterDuration2').value}`);
+r.check('tempo abaixo de um minuto aparece em segundos', storage.formatPlaytime(45000) === '45s', storage.formatPlaytime(45000));
+r.check('tempo zerado continua aparecendo como 0min', storage.formatPlaytime(0) === '0min', storage.formatPlaytime(0));
 
 r.fim(w.__erros);
