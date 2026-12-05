@@ -91,10 +91,19 @@ if __name__ == '__main__':
             print(f'❌ {caminho}: {len(ruins)} linha(s) ilegível(is) (mais de {LIMITE_LINHA} caracteres): {ruins[:5]}. Rode: python3 tools/formatar-css.py {caminho}')
             sys.exit(1)
         print(f'✅ {caminho} legível'); sys.exit(0)
-    novo = formatar(css)
+    # Algumas construções CSS antigas podem precisar de mais de uma passagem para
+    # chegar à forma canônica. Itera até estabilizar, sem permitir ciclos infinitos.
+    novo = css
+    for _ in range(20):
+        candidato = formatar(novo)
+        if candidato == novo:
+            break
+        novo = candidato
+    else:
+        sys.exit('❌ ABORTADO: a formatação não estabilizou após 20 passagens. Nada foi gravado.')
     if sem_espacos(novo) != sem_espacos(css):
         sys.exit('❌ ABORTADO: a formatação mudaria o conteúdo do CSS (isso não deveria acontecer). Nada foi gravado.')
     if formatar(novo) != novo:
-        sys.exit('❌ ABORTADO: a formatação não é estável (rodar duas vezes daria resultado diferente). Nada foi gravado.')
+        sys.exit('❌ ABORTADO: a formatação não é estável (rodar novamente daria resultado diferente). Nada foi gravado.')
     caminho.write_text(novo, encoding='utf-8')
     print(f'✅ {caminho}: {len(css.splitlines())} → {len(novo.splitlines())} linhas; maior linha agora: {max(len(l) for l in novo.split(chr(10)))} caracteres (conteúdo idêntico, só espaços)')
