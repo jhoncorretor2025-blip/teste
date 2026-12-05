@@ -5,7 +5,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { RAIZ, novoRelatorio, criarJanela, ativar, importarDe, esperar, copiarProjeto, criarRedeFalsa } from './_ambiente.mjs';
 const ENTRADA = 'js/main_stable_342.js';
-const { FakePeer } = criarRedeFalsa();
+const { FakePeer, registry } = criarRedeFalsa();
 const $ = (w, id) => w.document.getElementById(id);
 const r = novoRelatorio();
 const pastaAmigo = copiarProjeto();
@@ -22,7 +22,17 @@ async function rodar(perfilAmigo) {
   const A = criarJanela({ pasta: pastaAmigo, url: link, Peer: FakePeer, semente: { snakeArenaProfile: JSON.stringify(perfilAmigo) } }); semScroll(A); ativar(A);
   await importarDe(pastaAmigo)(ENTRADA + '?a' + Math.random());
   const as = (await importarDe(pastaAmigo)('js/state.js')).state;
-  await esperar(1500); ativar(host);
+  await esperar(1500);
+  const hostNet = await importarDe(RAIZ)('js/net.js');
+  const friendNet = await importarDe(pastaAmigo)('js/net.js');
+  console.log('DIAGNOSTICO-REDE', JSON.stringify({
+    hostOnline: hostNet.isOnline(), hostIsHost: hostNet.isHost(), hostPeers: hostNet.connectedCount(),
+    friendOnline: friendNet.isOnline(), friendIsHost: friendNet.isHost(), friendSlot: friendNet.mySlot,
+    friendStatus: $(A, 'joinStatus')?.textContent,
+    hostStatus: $(host, 'roomStatus')?.textContent,
+    peers: [...registry.entries()].map(([id, peer]) => ({ id, destroyed: peer.destroyed, conns: [...peer._connsByRemote.keys()] }))
+  }));
+  ativar(host);
   $(host, 'onlineSimpleStartBtn').click(); await esperar(3800); ativar(A); await esperar(150);
   return { hs, as, host, A };
 }
