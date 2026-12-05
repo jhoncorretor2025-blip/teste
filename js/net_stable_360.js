@@ -449,6 +449,8 @@ function configurarHostConnHandlers() {
       }
     } else if (msg.type === 'countdown') {
       handlers.onCountdown && handlers.onCountdown(msg.n);
+    } else if (msg.type === 'pause') {
+      handlers.onPause && handlers.onPause(!!msg.paused);
     } else if (msg.type === 'reaction') {
       handlers.onReaction && handlers.onReaction(msg.emoji, msg.from);
     } else if (msg.type === 'chat') {
