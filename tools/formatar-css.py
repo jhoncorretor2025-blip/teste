@@ -18,7 +18,7 @@ from pathlib import Path
 LIMITE_LINHA = 400  # linhas maiores que isso (fora imagens embutidas "data:") são consideradas ilegíveis
 
 
-def formatar(css):
+def formatar_uma_passagem(css):
     saida, i, n = [], 0, len(css)
     profundidade = 0   # dentro de quantos { }
     parenteses = 0     # dentro de ( ) — ex: url(...) — onde ; { } NÃO são estrutura
@@ -72,6 +72,17 @@ def formatar(css):
     return ''.join(saida).strip('\n') + '\n'
 
 
+def formatar(css):
+    """Aplica o formatador até a saída ficar canônica e idempotente."""
+    novo = css
+    for _ in range(20):
+        candidato = formatar_uma_passagem(novo)
+        if candidato == novo:
+            return novo
+        novo = candidato
+    raise ValueError('A formatação não estabilizou após 20 passagens.')
+
+
 def sem_espacos(t):
     return re.sub(r'\s+', '', t)
 
@@ -91,16 +102,10 @@ if __name__ == '__main__':
             print(f'❌ {caminho}: {len(ruins)} linha(s) ilegível(is) (mais de {LIMITE_LINHA} caracteres): {ruins[:5]}. Rode: python3 tools/formatar-css.py {caminho}')
             sys.exit(1)
         print(f'✅ {caminho} legível'); sys.exit(0)
-    # Algumas construções CSS antigas podem precisar de mais de uma passagem para
-    # chegar à forma canônica. Itera até estabilizar, sem permitir ciclos infinitos.
-    novo = css
-    for _ in range(20):
-        candidato = formatar(novo)
-        if candidato == novo:
-            break
-        novo = candidato
-    else:
-        sys.exit('❌ ABORTADO: a formatação não estabilizou após 20 passagens. Nada foi gravado.')
+    try:
+        novo = formatar(css)
+    except ValueError as err:
+        sys.exit(f'❌ ABORTADO: {err} Nada foi gravado.')
     if sem_espacos(novo) != sem_espacos(css):
         sys.exit('❌ ABORTADO: a formatação mudaria o conteúdo do CSS (isso não deveria acontecer). Nada foi gravado.')
     if formatar(novo) != novo:
