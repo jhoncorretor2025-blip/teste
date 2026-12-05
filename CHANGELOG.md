@@ -7,6 +7,9 @@
 - 🌐 **Campo de sala corrigido:** código ou link ocupa toda a largura disponível no Online.
 - 🔢 **Duração da 2ª aparição:** padrão ajustado para 32 segundos com intervalo de 1 segundo, aceitando o valor configurado.
 - 😀 **Emojis:** fontes de emoji explícitas na interface e no placar da arena.
+- 🌐 **Lobby online corrigido:** nome, cor, cabeça, skin e rastro do convidado são aplicados depois de reconstruir os cartões, evitando voltar ao visual padrão.
+- 🔄 **Verificação de atualização com feedback:** informa quando o jogo já está atualizado ou quando há uma versão nova para carregar.
+- 🧪 **Testes mais confiáveis:** testes de regressão novos, testes antigos direcionados aos módulos ativos e formatador CSS com saída estável.
 - 🔄 **Versão e cache atualizados** para 4.5.58.
 
 ## [4.5.57] — 2026-11-01
