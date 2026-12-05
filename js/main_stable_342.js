@@ -307,6 +307,11 @@ net.setHandlers({
   },
   onReaction: (emoji) => showReaction(emoji),
   onChat: (text, from) => appendChatMessage(from, text),
+  onPause: (paused) => {
+    if (net.isHost()) return;
+    state.paused = !!paused;
+    atualizarInterfacePausa();
+  },
   onCountdown: (n) => {
     // Assim que a contagem regressiva chega, o jogo já tá prestes a começar de verdade —
     // esconde a tela de "aguardando pronto" AQUI TAMBÉM, não só quando o primeiro estado
@@ -2190,6 +2195,7 @@ function definirPausa(valor) {
   }
   state.paused = !!valor;
   atualizarInterfacePausa();
+  if (net.isOnline() && net.isHost()) net.broadcastRaw({ type: 'pause', paused: state.paused });
 }
 
 document.addEventListener('mioquinhaPauseChanged', atualizarInterfacePausa);
