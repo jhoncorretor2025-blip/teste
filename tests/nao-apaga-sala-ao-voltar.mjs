@@ -29,7 +29,7 @@ global.fetch = w.fetch; global.caches = w.caches;
 
 const { VERSION } = await importarDe(RAIZ)('js/config.js');
 versaoSimulada = VERSION; // igual à versão rodando de verdade, pra checagem automática inicial não disparar à toa
-await importarDe(RAIZ)('js/main.js');
+await importarDe(RAIZ)('js/main_stable_342.js');
 const { state } = await importarDe(RAIZ)('js/state.js');
 const $ = (id) => w.document.getElementById(id);
 
