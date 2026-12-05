@@ -61,6 +61,8 @@ function peerComProblema({ emUso = 0, nuncaAbre = false, erroRede = false } = {}
   };
 }
 async function abrirCom(Peer) {
+  const net = await importarDe(RAIZ)('js/net_stable_360.js');
+  net.disconnect();
   const w = criarJanela({ Peer }); ativar(w); w.HTMLElement.prototype.scrollIntoView = () => {};
   await importarDe(RAIZ)(ENTRADA + '?' + Math.random().toString(36).slice(2));
   return w;
