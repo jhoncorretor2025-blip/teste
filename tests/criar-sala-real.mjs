@@ -10,6 +10,9 @@ const $ = (w, id) => w.document.getElementById(id);
 const r = novoRelatorio();
 
 async function abrirJogo() {
+  // O módulo de rede é singleton no processo dos testes: encerra a sala anterior antes do novo cenário.
+  const net = await importarDe(RAIZ)('js/net_stable_360.js');
+  net.disconnect();
   const w = criarJanela({ Peer: FakePeer }); ativar(w); w.HTMLElement.prototype.scrollIntoView = () => {};
   await importarDe(RAIZ)(ENTRADA + '?' + Math.random().toString(36).slice(2));
   return w;
