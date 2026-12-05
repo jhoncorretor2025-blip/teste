@@ -18,7 +18,7 @@ const checks=[
  ['service worker / evento negativo',sw,"./js/negative_events.js"],
  ['service worker / IA ativa',sw,"./js/ai.js"],
  ['entrypoint ativo',index,'main_stable_342.js'],
- ['onRoomConfig usa net.mySlot',main,'if (net.mySlot > 0)'],
+ ['onRoomConfig usa net.mySlot e preserva o nome local',main,'if (net.mySlot > 0 && clientLocalPlayerName)'],
  ['onRoomConfig salva nome pelo slot certo',main,'state.names[net.mySlot]'],
  ['tapVibrate exportado',utils,'export function tapVibrate()'],
  ['input importa tapVibrate',input,"import { $, tapVibrate } from './utils.js';"],
