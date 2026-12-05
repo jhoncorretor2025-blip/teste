@@ -1,3 +1,14 @@
+## [4.5.58] — 2026-12-05
+- 🛡️ **Proteção ao nascer:** 3 segundos de proteção para o jogador conseguir reagir, sem morrer imediatamente ao iniciar ou renascer.
+- ⏸️ **Pausa completa:** tecla P e botão Pausar agora mostram uma tela de pausa com opção de continuar; o anfitrião controla a pausa no online.
+- 💾 **Preferências salvas:** “Mostrar meu nome” e “Mostrar nomes dos outros” são restauradas ao abrir o jogo.
+- 🏆 **Patentes sincronizadas:** a patente usa a mesma contagem de conquistas concluídas exibida na galeria.
+- 🐍 **Recorde de tamanho corrigido:** o maior comprimento da minhoca passa a ser salvo ao morrer, reiniciar ou sair da partida.
+- 🌐 **Campo de sala corrigido:** código ou link ocupa toda a largura disponível no Online.
+- 🔢 **Duração da 2ª aparição:** padrão ajustado para 32 segundos com intervalo de 1 segundo, aceitando o valor configurado.
+- 😀 **Emojis:** fontes de emoji explícitas na interface e no placar da arena.
+- 🔄 **Versão e cache atualizados** para 4.5.58.
+
 ## [4.5.57] — 2026-11-01
 - 📱 **Arena em paisagem corrigida:** limita a altura do campo em telas baixas para que a parte inferior não fique fora da tela.
 - 🕹️ **Joystick e controles ajustados:** mantêm o controle inteiro dentro da arena, com tamanho adequado em modo paisagem.
