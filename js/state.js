@@ -96,6 +96,7 @@ export const state = {
   hunterZoneHoldProgress: 0,
   boostUsedCount: [0, 0, 0, 0, 0, 0], // quantas vezes cada um usou o turbo nessa partida
   spawnedAt: [0, 0, 0, 0, 0, 0], // quando cada minhoca nasceu por último — pra conquista de sobreviver
+  spawnProtectionUntil: [0, 0, 0, 0, 0, 0], // invulnerabilidade curta após nascer ou renascer
   hunterVictims: new Set(), // quem morreu enquanto a Minhoca Caçadora estava ativa nessa aparição
   inputPredictionDir: null, // cliente online: feedback visual imediato até o próximo estado oficial
   receivedFirstState: false, // cliente: já recebeu o primeiro pacote de estado real do anfitrião?
