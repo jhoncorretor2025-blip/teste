@@ -2964,7 +2964,7 @@ function renderAchievementsGallery() {
       : (unlockedCount >= total ? 'Todas as conquistas desbloqueadas! Você é uma lenda!' : 'Você alcançou a patente máxima! Continue desbloqueando conquistas.');
     const rankProgress = nextRank
       ? Math.max(0, Math.min(100, ((unlockedCount - rank.min) / (nextRank.min - rank.min)) * 100))
-      : (total ? Math.min(100, (unlockedCount / total) * 100) : 100);
+      : 100;
     $('achievementRankBar').style.width = rankProgress + '%';
     rankPanel.dataset.rank = rank.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   }
