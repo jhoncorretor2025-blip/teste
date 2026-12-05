@@ -28,7 +28,7 @@ html,body {
   padding-right:env(safe-area-inset-right);
   background:radial-gradient(circle at top,#263d6b 0,#07101d 72%);
   color:var(--text);
-  font:clamp(14px,3.6vw,16px) system-ui,-apple-system,Segoe UI,sans-serif
+  font:clamp(14px,3.6vw,16px) system-ui,-apple-system,"Segoe UI","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif
 }
 
 body {
@@ -3282,6 +3282,32 @@ body,.card,.panel,.gameBox,.select,.input,.tabPanel,.score,.tip {
   font-weight:900;
   letter-spacing:4px;
   font-family:"Courier New",ui-monospace,monospace;
+}
+
+/* O campo de entrada aceita código ou link inteiro; ele precisa ocupar a linha toda. */
+.onlineRoomJoin .onlineRoomAccessGrid {
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+}
+
+.onlineRoomJoin #joinCode {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  letter-spacing:normal;
+  text-align:left;
+  font-family:inherit;
+}
+
+#pauseOverlay {
+  z-index:30;
+  background:rgba(2,5,11,.84);
+}
+
+#pauseOverlay .overlayCard {
+  border-color:rgba(110,231,255,.55);
+  box-shadow:0 0 50px rgba(110,231,255,.13),0 18px 50px #0009;
 }
 
 .onlineRoomAccess small,
@@ -8077,7 +8103,7 @@ main,
 }
 
 
-/* v4.5.57 — paisagem baixa: compacta o painel online e mantém a arena/joystick dentro da tela. */
+/* v4.5.58 — campo de sala em largura total, fallback de emojis e overlay de pausa. */
 @media screen and (max-height: 760px) and (orientation: landscape) {
   #game .onlineHud {
     display: none !important;
