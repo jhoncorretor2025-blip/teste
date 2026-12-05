@@ -11,7 +11,7 @@ import { syncSettings, label } from './players.js';
 import { startMission, trackFoodForMission, trackComboForMission, trackScoreForMission, renderMission, trackEliminationForMission, trackDeathForMission, checkSurvivalMission } from './mission.js';
 import { sfx } from './sound.js';
 import { vibrate, announce, setVibrationEnabled } from './utils.js';
-import { saveBest, saveBestByMode, addToLeaderboard, incrementGamesPlayed, GAME_MILESTONES, addPlaytime, incrementSessionGames, loadSessionGamesToday, loadTotalPlaytime, formatPlaytime, updateStreakAndLastPlayed, unlockAchievement, trackCumulativeProgress } from './storage.js';
+import { saveBest, saveBestByMode, saveBestLength, addToLeaderboard, incrementGamesPlayed, GAME_MILESTONES, addPlaytime, incrementSessionGames, loadSessionGamesToday, loadTotalPlaytime, formatPlaytime, updateStreakAndLastPlayed, unlockAchievement, trackCumulativeProgress } from './storage.js';
 import { isHost, isOnline, broadcastState, broadcastRaw, connectedCount, mySlot } from './net.js';
 import { startProgressionChallenge, trackProgressionEvent, rewardFood, rewardMatchStart, rewardMilestone, claimStreakReward, awardLeagueRun, addLeaguePoints } from './progression.js';
 import { startPerformanceRun, samplePerformanceRun, finishPerformanceRun } from './performance.js';
@@ -301,6 +301,7 @@ export function spawn(i) {
   state.boosting[i] = false;
   state.milestones[i] = 3; // já nasce com 3 partes, não conta como marco de crescimento
   state.spawnedAt[i] = Date.now();
+  state.spawnProtectionUntil[i] = Date.now() + 3000; // 3 segundos para o jogador reagir sem morrer ao nascer
   if (i === mySlot && state.running) startPerformanceRun({ mode: state.mode, mapSize: state.mapSize });
   burst(p.x, p.y, state.colors[i], 14);
 }
@@ -317,6 +318,7 @@ export function reset() {
   state.starsCollected = Array(6).fill(0);
   state.grow = Array(6).fill(0);
   state.respawnAt = Array(6).fill(0);
+  state.spawnProtectionUntil = Array(6).fill(0);
   state.particles = [];
   state.shake = 0;
   state.hunterActive = false;
@@ -391,7 +393,7 @@ const SAVE_FIELDS = [
   'teamMode', 'teams', 'tournamentMode', 'tournamentRound', 'tournamentWins',
   'tournamentRoundScore', 'tournamentRoundEndsAt', 'zoom',
   'snakes', 'alive', 'dirs', 'nextDirs', 'foods', 'scores', 'foodsEaten', 'starsCollected', 'grow',
-  'respawnAt', 'milestones', 'eliminations', 'boosting', 'boostUsedCount', 'mission',
+  'respawnAt', 'spawnProtectionUntil', 'milestones', 'eliminations', 'boosting', 'boostUsedCount', 'mission',
   'hunterActive', 'hunterSnake', 'hunterDir', 'hunterEndsAt', 'hunterMilestoneIndex', 'hunterStartedAt',
   'hunterZones', 'hunterZoneCompleted', 'hunterZoneProgress', 'hunterZoneCurrent', 'hunterZoneEnteredAt', 'hunterZoneHoldProgress',
   'secondPlaceBonusTarget', 'secondPlaceBonusRemaining', 'secondPlaceBonusCollected',
@@ -573,12 +575,16 @@ export function tryBoost(i) {
 
 // Mata uma minhoca: derrama comida, faz explosão, som/vibração e guarda o recorde
 export function kill(i, killer = -1) {
+  // Uma colisão durante a proteção inicial não elimina a minhoca recém-nascida.
+  if (Date.now() < (state.spawnProtectionUntil?.[i] || 0)) return false;
+  state.spawnProtectionUntil[i] = 0;
   trackDeathForMission(i);
   if (state.hunterActive) state.hunterVictims.add(i);
   const survivedSec = Math.floor((Date.now() - (state.spawnedAt[i] || Date.now())) / 1000);
   if (i === mySlot) {
     const runScore = state.scores[i] || 0;
     const runLength = state.snakes[i]?.length || 0;
+    saveBestLength(runLength);
     const runFood = state.foodsEaten[i] || 0;
     finishPerformanceRun({ score: runScore, length: runLength, food: runFood, survivedSec, reason: 'derrota' });
     awardLeagueRun({ score: runScore, length: runLength, survivedSec });
@@ -637,6 +643,7 @@ function stepMovement(indices) {
     if (wall(h.x, h.y)) { die[i] = -1; return; }
     for (let j = 0; j < state.count; j++) {
       if (j === i || !state.alive[j]) continue;
+      if (Date.now() < (state.spawnProtectionUntil?.[j] || 0)) continue; // não colide com quem acabou de nascer
       if (state.teamMode && state.teams[i] === state.teams[j]) continue; // aliados não se eliminam
       if (state.snakes[j].some(p => p.x === h.x && p.y === h.y)) { die[i] = j; return; }
     }
