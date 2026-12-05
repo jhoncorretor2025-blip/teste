@@ -8,7 +8,7 @@ if (process.argv[2] === 'filho') {
   const semente = process.env.SEMENTE ? { snakeArenaTeamPrefs: process.env.SEMENTE } : {};
   const w = criarJanela({ semente }); ativar(w);
   const imp = importarDe(RAIZ);
-  await imp('js/main.js');
+  await imp('js/main_stable_342.js');
   const { state } = await imp('js/state.js');
   const $ = (id) => w.document.getElementById(id);
   const mudar = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('change', { bubbles: true })); };
