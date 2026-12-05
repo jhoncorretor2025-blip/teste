@@ -655,6 +655,9 @@ function stepMovement(indices) {
 
   const die = {};
   indices.forEach(i => {
+    // A proteção inicial vale para a minhoca protegida como atacante e como alvo:
+    // ela continua se movendo, mas não sofre morte nem elimina outro jogador nesse período.
+    if (Date.now() < (state.spawnProtectionUntil?.[i] || 0)) return;
     const h = heads[i];
     if (wall(h.x, h.y)) { die[i] = -1; return; }
     for (let j = 0; j < state.count; j++) {
