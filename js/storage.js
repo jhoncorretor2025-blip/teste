@@ -385,6 +385,12 @@ function loadAchievementProgress() {
   return progressoCache;
 }
 
+// Cópia somente para leitura, mantida para compatibilidade com ferramentas e telas antigas.
+// O estado interno continua protegido pelo cache privado acima.
+export function getAchievementProgressSnapshot() {
+  return JSON.parse(JSON.stringify(loadAchievementProgress()));
+}
+
 function gravarProgressoAgora() {
   if (gravacaoPendente) { clearTimeout(gravacaoPendente); gravacaoPendente = null; }
   if (!progressoCache) return;
