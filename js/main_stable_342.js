@@ -2198,7 +2198,10 @@ function definirPausa(valor) {
   if (net.isOnline() && net.isHost()) net.broadcastRaw({ type: 'pause', paused: state.paused });
 }
 
-document.addEventListener('mioquinhaPauseChanged', atualizarInterfacePausa);
+document.addEventListener('mioquinhaPauseChanged', () => {
+  atualizarInterfacePausa();
+  if (net.isOnline() && net.isHost()) net.broadcastRaw({ type: 'pause', paused: state.paused });
+});
 
 // --- Configuração da Minhoca Inimiga ---
 // Os valores vêm do código como padrão, mas agora podem ser alterados pela interface.
