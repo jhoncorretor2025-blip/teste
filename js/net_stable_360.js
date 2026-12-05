@@ -299,8 +299,11 @@ function finalizeJoin(conn, slot, teamPref, playerName = null) {
   // Guarda o slot também na conexão para que a lista de pares e a migração continuem
   // estáveis mesmo quando alguém sai do meio da sala.
   conn.__slot = slot;
-  if (handlers.onPlayerLook) { try { handlers.onPlayerLook(slot, conn.__look || null); } catch {} }
   stateDelivery.set(slot, { conn, pendingSeq: 0, lastSentAt: 0, lastAckAt: Date.now(), lastAckSeq: 0, latestPayload: null, skipped: 0 });
+  // Primeiro atualiza a lista de jogadores. Essa etapa reconstrói cartões e pode
+  // restaurar valores padrão; nome e aparência precisam ser aplicados depois dela.
+  handlers.onPeerJoined && handlers.onPeerJoined(slot, conn.__playerName || playerName || `Jogador ${slot + 1}`);
+  if (handlers.onPlayerLook) { try { handlers.onPlayerLook(slot, conn.__look || null); } catch {} }
   const team = handlers.onAssignTeam ? handlers.onAssignTeam(slot, teamPref) : undefined;
   try { conn.send({ type: 'welcome', slot, team, session: stateSessionId }); } catch {}
   // O pacote de configuração é separado do estado frequente: pequeno, explícito e
@@ -312,7 +315,6 @@ function finalizeJoin(conn, slot, teamPref, playerName = null) {
     } catch {}
   }
   broadcastPeerList();
-  handlers.onPeerJoined && handlers.onPeerJoined(slot, conn.__playerName || playerName || `Jogador ${slot + 1}`);
 }
 
 // Anfitrião recusa o pedido — avisa a pessoa e fecha a conexão
