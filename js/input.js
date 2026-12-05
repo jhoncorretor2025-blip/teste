@@ -60,7 +60,14 @@ function matchesBoostKey(i, code) {
 
 function handleKey(e) {
   if (!state.running) return;
-  if (e.code === state.shortcuts.pause && !(isOnline() && !isHost())) { state.paused = !state.paused; return; }
+  const target = e.target;
+  if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+  if (e.code === state.shortcuts.pause && !(isOnline() && !isHost())) {
+    e.preventDefault();
+    state.paused = !state.paused;
+    document.dispatchEvent(new CustomEvent('mioquinhaPauseChanged', { detail: { paused: state.paused } }));
+    return;
+  }
   if (state.paused) return;
 
   if (isOnline() && !isHost()) {
