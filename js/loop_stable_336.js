@@ -256,45 +256,61 @@ function computeStartPoint(i, total, w, h) {
   return { x, y, dx: dir.dx, dy: dir.dy };
 }
 
-function findSafePlayerSpawn(prefX, prefY, dx, dy) {
+function directionTowardCenter(x, y) {
+  const toCenterX = state.mapW / 2 - x;
+  const toCenterY = state.mapH / 2 - y;
+  return Math.abs(toCenterX) > Math.abs(toCenterY)
+    ? { dx: Math.sign(toCenterX) || 1, dy: 0 }
+    : { dx: 0, dy: Math.sign(toCenterY) || 1 };
+}
+
+function findSafePlayerSpawn(prefX, prefY) {
   let best = null, bestDistance = -1;
 
   for (let n = 0; n < 250; n++) {
     const x = n === 0 ? prefX : Math.floor(Math.random() * state.mapW);
     const y = n === 0 ? prefY : Math.floor(Math.random() * state.mapH);
+    // Cada posição candidata calcula a própria direção para que a minhoca sempre aponte para o centro.
+    const dir = directionTowardCenter(x, y);
     const body = [
       { x, y },
-      { x: x - dx, y: y - dy },
-      { x: x - 2 * dx, y: y - 2 * dy },
+      { x: x - dir.dx, y: y - dir.dy },
+      { x: x - 2 * dir.dx, y: y - 2 * dir.dy },
     ];
 
     if (body.some((p) => wall(p.x, p.y))) continue;
+    if (!body.every((p) => !occupied(p.x, p.y))) continue;
 
     let minDistance = Infinity;
     for (const seg of body) {
       minDistance = Math.min(minDistance, minDistanceToSnakes(seg.x, seg.y));
     }
 
-    if (minDistance > bestDistance && body.every((p) => !occupied(p.x, p.y))) {
+    if (minDistance > bestDistance) {
       bestDistance = minDistance;
-      best = { x, y };
+      best = { x, y, dx: dir.dx, dy: dir.dy };
     }
 
-    if (minDistance >= SAFE_SPAWN_DISTANCE && body.every((p) => !occupied(p.x, p.y))) {
-      return { x, y };
+    if (minDistance >= SAFE_SPAWN_DISTANCE) {
+      return { x, y, dx: dir.dx, dy: dir.dy };
     }
   }
 
-  return best || findSafeSpawn(prefX, prefY);
+  if (best) return best;
+
+  // Reserva extrema: ainda orienta a minhoca para o centro.
+  const fallback = findSafeSpawn(prefX, prefY);
+  const dir = directionTowardCenter(fallback.x, fallback.y);
+  return { x: fallback.x, y: fallback.y, dx: dir.dx, dy: dir.dy };
 }
 
 export function spawn(i) {
   const w = state.mapW, h = state.mapH;
   const s = computeStartPoint(i, Math.max(state.count, i + 1), w, h);
-  const p = findSafePlayerSpawn(s.x, s.y, s.dx, s.dy);
-  state.snakes[i] = [{ x: p.x, y: p.y }, { x: p.x - s.dx, y: p.y - s.dy }, { x: p.x - 2 * s.dx, y: p.y - 2 * s.dy }];
-  state.dirs[i] = { x: s.dx, y: s.dy };
-  state.nextDirs[i] = { x: s.dx, y: s.dy };
+  const p = findSafePlayerSpawn(s.x, s.y);
+  state.snakes[i] = [{ x: p.x, y: p.y }, { x: p.x - p.dx, y: p.y - p.dy }, { x: p.x - 2 * p.dx, y: p.y - 2 * p.dy }];
+  state.dirs[i] = { x: p.dx, y: p.dy };
+  state.nextDirs[i] = { x: p.dx, y: p.dy };
   state.alive[i] = true;
   state.grow[i] = 0;
   state.respawnAt[i] = 0;
