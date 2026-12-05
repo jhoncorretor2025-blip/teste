@@ -1090,7 +1090,7 @@ function drawHead(x, y, shape, color) {
     ctx.fillRect(cx + size * 0.28, cy - size * 0.38, size * 0.44, size * 0.18);
     ctx.fillStyle = '#111';
     ctx.beginPath(); ctx.roundRect(cx + size * 0.18, cy + size * 0.35, size * 0.64, size * 0.17, size * 0.06); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `bold ${cell * 0.28}px sans-serif`; ctx.fillText('✕', cx + size * 0.54, cy + size * 0.45);
+    ctx.fillStyle = '#fff'; ctx.font = `bold ${cell * 0.28}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; ctx.fillText('✕', cx + size * 0.54, cy + size * 0.45);
   } else if (shape === 'robot') {
     // Antena e detalhes quadrados
     ctx.strokeStyle = '#d7e2ef'; ctx.lineWidth = Math.max(1, cell * 0.05);
@@ -1387,7 +1387,7 @@ function drawFiftyFoodEnemies() {
     ctx.arc(hx, hy, cell * 0.42, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.font = `900 ${Math.max(12, cell * 0.55)}px sans-serif`;
+    ctx.font = `900 ${Math.max(12, cell * 0.55)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';
@@ -1395,7 +1395,7 @@ function drawFiftyFoodEnemies() {
     ctx.shadowBlur = cell * 0.35;
     ctx.fillText('☠️', hx, hy);
 
-    ctx.font = `900 ${Math.max(9, cell * 0.38)}px system-ui`;
+    ctx.font = `900 ${Math.max(9, cell * 0.38)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.fillStyle = targetIsMe ? '#ff9aaa' : '#d9a2ac';
     ctx.fillText('☠️ ' + (state.names[enemy.target] || 'Jogador ' + (enemy.target + 1)) + ' • ' + seconds + 's', hx, hy - cell * 0.72);
 
@@ -1457,14 +1457,14 @@ function drawHunterZones() {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 ' + Math.max(10, cell * .62) + 'px system-ui,sans-serif';
+    ctx.font = '900 ' + Math.max(10, cell * .62) + 'px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
     ctx.fillStyle = '#fff';
     ctx.shadowColor = '#25060b';
     ctx.shadowBlur = 5;
     ctx.fillText(done ? '✓' : String(i + 1), x, y);
 
     if (current) {
-      ctx.font = '800 ' + Math.max(8, cell * .29) + 'px system-ui,sans-serif';
+      ctx.font = '800 ' + Math.max(8, cell * .29) + 'px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
       ctx.fillStyle = '#ffd75a';
       ctx.fillText(Math.max(0, Math.ceil(3 - (state.hunterZoneHoldProgress || 0) * 3)) + 's', x, y + cell * .75);
     }
@@ -1680,7 +1680,7 @@ function drawHunterPointer() {
 
   // Texto com a distância, um pouco pra dentro da tela (sem girar junto com a seta)
   ctx.save();
-  ctx.font = `bold ${Math.round(cell * 0.6)}px system-ui`;
+  ctx.font = `bold ${Math.round(cell * 0.6)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.shadowColor = '#000';
@@ -1805,7 +1805,7 @@ function drawMinimap() {
     ctx.beginPath();
     ctx.roundRect(mx, topo, mmW, mostrar.length * alturaLinha + 6, 6);
     ctx.fill();
-    ctx.font = `700 ${fonte}px system-ui, sans-serif`;
+    ctx.font = `700 ${fonte}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textBaseline = 'middle';
     mostrar.forEach((l, k) => {
       const y = topo + 3 + alturaLinha * k + alturaLinha / 2;
@@ -2123,7 +2123,7 @@ function drawDeathEffects() {
     ctx.stroke();
     ctx.globalAlpha = 0.86 * (1 - p);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 ${cell * 0.95}px sans-serif`;
+    ctx.font = `900 ${cell * 0.95}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('💥', x, y);
@@ -2175,13 +2175,13 @@ function drawLeaderCrown() {
 
   ctx.save();
   ctx.globalAlpha = pulse;
-  ctx.font = `900 ${Math.max(12, cell * 0.72)}px sans-serif`;
+  ctx.font = `900 ${Math.max(12, cell * 0.72)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.shadowColor = '#ffd24d';
   ctx.shadowBlur = cell * 0.55;
   ctx.fillText('👑', x, y - cell * 0.30);
-  ctx.font = `900 ${Math.max(8, cell * 0.28)}px system-ui`;
+  ctx.font = `900 ${Math.max(8, cell * 0.28)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
   ctx.fillText('LÍDER', x, y - cell * 0.76);
   ctx.restore();
 
@@ -2368,21 +2368,21 @@ function draw() {
       const visible = Math.floor(Date.now() / 120) % 2 === 0;
       if (!visible) { ctx.restore(); continue; }
       ctx.scale(1.16, 1.16);
-      ctx.font = `${cell}px sans-serif`;
+      ctx.font = `${cell}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
       ctx.shadowBlur = 18; ctx.shadowColor = '#ffd24d'; ctx.fillText(theme.food, 0, 0);
       ctx.restore(); continue;
     }
     if (f.kind === 'bonus') {
       const pulse = 1 + Math.sin(Date.now() / 170) * 0.10;
       ctx.scale(pulse, pulse);
-      ctx.font = `${cell * 1.2}px sans-serif`;
+      ctx.font = `${cell * 1.2}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
       ctx.shadowBlur = 15 + Math.sin(t) * 8; ctx.shadowColor = '#ffd24d'; ctx.fillText('⭐', 0, 0);
     } else if (f.kind === 'secondPlace') {
       const pulse = 1.05 + Math.sin(Date.now() / 140) * 0.12;
       ctx.scale(pulse, pulse);
-      ctx.font = `${cell * 1.28}px sans-serif`;
+      ctx.font = `${cell * 1.28}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
       ctx.shadowBlur = 18 + Math.sin(t * 1.4) * 10; ctx.shadowColor = '#63e6ff'; ctx.fillText('💎', 0, 0);
-      ctx.font = `${cell * 0.32}px sans-serif`; ctx.fillText('✦', cell * 0.62, -cell * 0.48);
+      ctx.font = `${cell * 0.32}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; ctx.fillText('✦', cell * 0.62, -cell * 0.48);
     } else {
       const pulse = 0.96 + Math.sin(Date.now() / 280 + f.x) * 0.05;
       const rarity = f.rarity || 'normal';
@@ -2393,7 +2393,7 @@ function draw() {
         legendary: { color: '#ffd24d', scale: 1.15, ring: '#ffd24d' },
       }[rarity] || { color: '#ff4f7a', scale: 1, ring: null };
       ctx.scale(pulse * style.scale, pulse * style.scale);
-      ctx.font = `${cell}px sans-serif`;
+      ctx.font = `${cell}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
       ctx.shadowBlur = rarity === 'normal' ? 9 : rarity === 'rare' ? 13 : rarity === 'epic' ? 17 : 22;
       ctx.shadowColor = f.kind === 'drop' ? (state.colors[f.owner] || style.color) : style.color;
       ctx.fillText(theme.food, 0, 0);
@@ -2406,7 +2406,7 @@ function draw() {
       if (rarity === 'epic' || rarity === 'legendary') {
         ctx.globalAlpha = rarity === 'legendary' ? 0.92 : 0.66;
         ctx.fillStyle = style.color;
-        ctx.font = `${cell * 0.27}px sans-serif`;
+        ctx.font = `${cell * 0.27}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
         ctx.fillText(rarity === 'legendary' ? '✦' : '◆', cell * 0.56, -cell * 0.48);
       }
     }
@@ -2471,7 +2471,7 @@ function draw() {
             ctx.beginPath();
             ctx.arc(sx(p.x) + cell / 2, sy(p.y) + cell / 2, cell * (0.80 + pulse * 0.07), 0, Math.PI * 2);
             ctx.stroke();
-            ctx.font = `900 ${Math.max(11, cell * 0.47)}px sans-serif`;
+            ctx.font = `900 ${Math.max(11, cell * 0.47)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('⚡ TURBO', tx, ty);
@@ -2511,7 +2511,7 @@ function draw() {
 
     drawSnakeHeadGloss(h.x, h.y, state.colors[i] || '#ffffff', dir);
     if (selectedCosmetic === 'neonHead') { ctx.save(); ctx.globalAlpha=.72; ctx.strokeStyle='#70e7ff'; ctx.shadowColor='#70e7ff'; ctx.shadowBlur=cell*.75; ctx.lineWidth=Math.max(2,cell*.07); ctx.beginPath(); ctx.arc(cx,cy,cell*.68,0,Math.PI*2); ctx.stroke(); ctx.restore(); }
-    if (selectedCosmetic === 'championBadge' && i === mySlot) { ctx.save(); ctx.font=`900 ${Math.max(10,cell*.42)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('👑',cx,cy-cell*.95); ctx.restore(); }
+    if (selectedCosmetic === 'championBadge' && i === mySlot) { ctx.save(); ctx.font=`900 ${Math.max(10,cell*.42)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('👑',cx,cy-cell*.95); ctx.restore(); }
 
     if (state.teamMode && state.count > 1) desenharMarcadorDeTime(state.teams[i] === 1 ? 1 : 0, sx(h.x) + cell * 0.92, sy(h.y) + cell * 0.1);
 
@@ -2537,7 +2537,7 @@ function draw() {
     ctx.save();
     ctx.globalAlpha = Math.min(1, left / 300);
     ctx.fillStyle = state.toast.color || '#ffd24d';
-    ctx.font = `bold ${cell * 0.8}px system-ui`;
+    ctx.font = `bold ${cell * 0.8}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.shadowBlur = 8;
@@ -2558,7 +2558,7 @@ function draw() {
   state.floatingScores = state.floatingScores.filter((fs) => Date.now() - fs.bornAt < FLOAT_DURATION);
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.font = `900 ${Math.round(cell * 0.5)}px system-ui, sans-serif`;
+  ctx.font = `900 ${Math.round(cell * 0.5)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
   for (const fs of state.floatingScores) {
     const age = Date.now() - fs.bornAt;
     const progress = age / FLOAT_DURATION;
@@ -2573,7 +2573,7 @@ function draw() {
     const left = state.reactionToast.until - Date.now();
     ctx.save();
     ctx.globalAlpha = Math.min(1, left / 250);
-    ctx.font = `${Math.round(cell * 3.2)}px sans-serif`;
+    ctx.font = `${Math.round(cell * 3.2)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowBlur = 16;
@@ -2587,7 +2587,7 @@ function draw() {
     const left = state.deathMessage.until - Date.now();
     ctx.save();
     ctx.globalAlpha = Math.min(1, left / 300);
-    ctx.font = `900 ${Math.round(Math.min(canvas.width, canvas.height) * 0.09)}px system-ui, sans-serif`;
+    ctx.font = `900 ${Math.round(Math.min(canvas.width, canvas.height) * 0.09)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 8;
