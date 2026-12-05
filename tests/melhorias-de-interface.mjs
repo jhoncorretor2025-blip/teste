@@ -4,10 +4,10 @@ import fs from 'fs';
 const g = criarGravador();
 const w = criarJanela({ gravador: g }); ativar(w);
 const imp = importarDe(RAIZ);
-await imp('js/main.js');
+await imp('js/main_stable_342.js');
 const { state } = await imp('js/state.js');
-const loop = await imp('js/loop.js');
-const renderMod = await imp('js/render.js');
+const loop = await imp('js/loop_stable_336.js');
+const renderMod = await imp('js/render_stable_341.js');
 const r = novoRelatorio();
 
 r.secao('Numeração da galeria de conquistas');
