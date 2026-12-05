@@ -30,15 +30,17 @@ jobs:
           node-version: 22
       - name: Instalar dependências de teste
         run: npm install
-      - name: Regenerar o mapa dos módulos ativos
-        run: npm run mapa
-      - name: Registrar o mapa atualizado na branch
+      - name: Atualizar mapa e formatar CSS sem alterar regras
+        run: |
+          npm run mapa
+          python3 tools/formatar-css.py css/style.css
+      - name: Registrar arquivos gerados na branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/MAPA-DO-CODIGO.md
+          git add docs/MAPA-DO-CODIGO.md css/style.css
           if ! git diff --cached --quiet; then
-            git commit -m "Atualiza mapa dos módulos ativos"
+            git commit -m "Atualiza mapa e formatação segura do CSS"
             git push
           fi
       - name: Verificar o projeto e executar todos os testes
