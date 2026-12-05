@@ -61,7 +61,9 @@ function matchesBoostKey(i, code) {
 function handleKey(e) {
   if (!state.running) return;
   const target = e.target;
-  if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+  const focused = document.activeElement;
+  const digitando = (el) => !!el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
+  if (digitando(target) || digitando(focused)) return;
   if (e.code === state.shortcuts.pause && !(isOnline() && !isHost())) {
     e.preventDefault();
     state.paused = !state.paused;
