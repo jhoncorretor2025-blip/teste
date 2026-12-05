@@ -1656,8 +1656,45 @@ $('headerInfoBtn')?.addEventListener('click', () => $('headerInfoOverlay')?.clas
 $('headerInfoCloseBtn')?.addEventListener('click', () => $('headerInfoOverlay')?.classList.add('hidden'));
 $('headerInfoOverlay')?.addEventListener('click', (e) => { if (e.target.id === 'headerInfoOverlay') e.currentTarget.classList.add('hidden'); });
 
-$('refresh').addEventListener('click', () => {
-  location.href = location.pathname + '?v=' + VERSION + '&t=' + Date.now();
+let versaoDisponivelParaAtualizar = null;
+$('refresh').addEventListener('click', async () => {
+  const botao = $('refresh');
+  if (versaoDisponivelParaAtualizar) {
+    location.href = location.pathname + '?v=' + encodeURIComponent(versaoDisponivelParaAtualizar) + '&t=' + Date.now();
+    return;
+  }
+
+  const textoOriginal = botao.dataset.originalText || botao.textContent;
+  botao.dataset.originalText = textoOriginal;
+  botao.disabled = true;
+  botao.textContent = '🔄 Verificando...';
+  try {
+    const resposta = await fetch('version.txt?verificar=' + Date.now(), { cache: 'no-store' });
+    if (!resposta.ok) throw new Error('Não foi possível consultar a versão publicada.');
+    const publicada = (await resposta.text()).trim();
+    if (!publicada) throw new Error('O servidor não informou a versão atual.');
+
+    if (publicada !== VERSION) {
+      versaoDisponivelParaAtualizar = publicada;
+      botao.textContent = '✨ Nova versão ' + publicada + ' • Atualizar';
+      botao.title = 'Clique novamente para carregar a versão nova.';
+      announce('Uma nova versão da Mioquinha está disponível: ' + publicada + '. Clique novamente para atualizar.');
+    } else {
+      botao.textContent = '✅ Você já está na versão mais recente (' + VERSION + ')';
+      announce('Você já está na versão mais recente da Mioquinha.');
+      setTimeout(() => {
+        if (!versaoDisponivelParaAtualizar) botao.textContent = textoOriginal;
+      }, 3200);
+    }
+  } catch (err) {
+    botao.textContent = '⚠️ Não consegui verificar agora';
+    announce('Não consegui verificar a versão. Confira sua internet e tente novamente.');
+    setTimeout(() => {
+      if (!versaoDisponivelParaAtualizar) botao.textContent = textoOriginal;
+    }, 3200);
+  } finally {
+    botao.disabled = false;
+  }
 });
 
 $('gameSettingsToggle')?.addEventListener('click', () => {
