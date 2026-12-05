@@ -2517,7 +2517,7 @@ function draw() {
 
     if (state.show[i] && (i === 0 || state.showOthers)) {
       ctx.fillStyle = '#fff';
-      ctx.font = `bold ${cell * 0.6}px system-ui`;
+      ctx.font = `bold ${cell * 0.6}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
       ctx.fillText(`${label(i)} • ⭐ ${state.scores[i] || 0} pts • 🍎 ${state.foodsEaten[i] || 0}`, sx(h.x) + cell / 2, sy(h.y) - 4);
