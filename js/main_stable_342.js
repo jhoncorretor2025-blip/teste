@@ -150,7 +150,21 @@ function aplicarAparenciaDoJogador(slot, look) {
 }
 
 net.setHandlers({
-  onPlayerLook: (slot, look) => aplicarAparenciaDoJogador(slot, look),
+  onPlayerLook: (slot, look) => {
+    aplicarAparenciaDoJogador(slot, look);
+    if (slot == null || slot < 0 || slot >= 6) return;
+    const campos = [
+      ['.pcolor', state.colors[slot]],
+      ['.phead', state.heads[slot]],
+      ['.ppattern', state.patterns[slot]],
+      ['.ppalette', state.palettes[slot]],
+      ['.ptrail', state.trailColors[slot]],
+    ];
+    for (const [selector, value] of campos) {
+      const campo = document.querySelector(`${selector}[data-i="${slot}"]`);
+      if (campo && value != null) campo.value = value;
+    }
+  },
   onJoinRequest: (request) => {
     const name = safe(request.name, 'Alguém');
     showJoinApprovalPrompt(name, request);
@@ -168,11 +182,15 @@ net.setHandlers({
   },
   onPeerJoined: (slot, name) => {
     state.count = Math.min(6, 1 + net.connectedCount());
-    updateOnlineLobbyUI();
     // makePlayers() reconstrói os cartões e pode restaurar os valores padrão do slot.
-    // Por isso, aplica nome recebido DEPOIS de reconstruir os jogadores.
+    // Por isso, aplica o nome recebido depois de criar os campos.
     makePlayers();
-    if (slot != null && name) state.names[slot] = safe(name, `Jogador ${slot + 1}`);
+    if (slot != null && name) {
+      state.names[slot] = safe(name, `Jogador ${slot + 1}`);
+      const campoNome = document.querySelector(`.pname[data-i="${slot}"]`);
+      if (campoNome) campoNome.value = state.names[slot];
+    }
+    updateOnlineLobbyUI();
     $('roomStatus').textContent = `👥 ${net.connectedCount()} amigo(s) conectado(s). Pode clicar em "Jogar" quando quiser!`;
     $('startFromHostPanel').classList.add('waitingPulse'); // chama atenção: tem gente esperando
     updateReadyDisplay();
