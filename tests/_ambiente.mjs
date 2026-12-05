@@ -160,33 +160,57 @@ export function criarRedeFalsa() {
     on(ev, cb) { (this._h[ev] ||= []).push(cb); }
     _emit(ev, d) { comDono(registry.get(this.localId)?.owner, () => (this._h[ev] || []).forEach((cb) => cb(d))); }
     send(dados) {
-      // Serializa em JSON igual o PeerJS de verdade (serialization:'json'). Sem isso a rede falsa
-      // entregava o MESMO objeto pro outro lado: o que o anfitrião mudava na própria memória (ex:
-      // state.alive[1] = false) mudava junto na memória do amigo, escondendo bugs e quebrando
-      // qualquer lógica que compara "antes e depois" do lado do cliente.
+      if (!this.open) return;
+      // Serializa em JSON igual o PeerJS de verdade (serialization:'json').
       let copia; try { copia = JSON.parse(JSON.stringify(dados)); } catch { copia = dados; }
       const rp = registry.get(this.remoteId); const rc = rp && rp._connsByRemote.get(this.localId);
-      if (rc) setTimeout(() => rc._emit('data', copia), 0);
+      if (rc && rc.open) setTimeout(() => { if (rc.open) rc._emit('data', copia); }, 0);
     }
-    close() { this._emit('close'); const rp = registry.get(this.remoteId); const c = rp && rp._connsByRemote.get(this.localId); if (c && c !== this) c._emit('close'); }
+    close() {
+      if (!this.open) return;
+      this.open = false;
+      const rp = registry.get(this.remoteId);
+      const c = rp && rp._connsByRemote.get(this.localId);
+      if (c && c !== this && c.open) {
+        c.open = false;
+        c._emit('close');
+      }
+      this._emit('close');
+      registry.get(this.localId)?._connsByRemote.delete(this.remoteId);
+      rp?._connsByRemote.delete(this.localId);
+    }
   }
   class FakePeer {
     constructor(id) {
       this.id = id || ('p-' + Math.random().toString(36).slice(2, 8));
       this.owner = globalThis.window; // quem criou este Peer (a janela ativa agora)
-      this._h = {}; this._connsByRemote = new Map(); registry.set(this.id, this);
-      setTimeout(() => this._emit('open', this.id), 0);
+      this._h = {}; this._connsByRemote = new Map(); this.destroyed = false; registry.set(this.id, this);
+      setTimeout(() => { if (!this.destroyed) this._emit('open', this.id); }, 0);
     }
     on(ev, cb) { (this._h[ev] ||= []).push(cb); }
     _emit(ev, d) { comDono(this.owner, () => (this._h[ev] || []).forEach((cb) => cb(d))); }
     connect(remoteId) {
       const conn = new Conexao(this.id, remoteId); this._connsByRemote.set(remoteId, conn);
       const rp = registry.get(remoteId);
-      if (!rp) { setTimeout(() => conn._emit('error', { type: 'peer-unavailable' }), 0); return conn; }
-      setTimeout(() => { const rc = new Conexao(remoteId, this.id); rp._connsByRemote.set(this.id, rc); rp._emit('connection', rc); rc._emit('open'); conn._emit('open'); }, 0);
+      if (this.destroyed || !rp || rp.destroyed) { setTimeout(() => conn._emit('error', { type: 'peer-unavailable' }), 0); return conn; }
+      setTimeout(() => {
+        if (this.destroyed || rp.destroyed) { conn._emit('error', { type: 'peer-unavailable' }); return; }
+        const rc = new Conexao(remoteId, this.id);
+        rp._connsByRemote.set(this.id, rc);
+        this._connsByRemote.set(remoteId, conn);
+        rp._emit('connection', rc);
+        rc._emit('open');
+        conn._emit('open');
+      }, 0);
       return conn;
     }
-    destroy() {}
+    destroy() {
+      if (this.destroyed) return;
+      this.destroyed = true;
+      for (const conn of [...this._connsByRemote.values()]) conn.close();
+      this._connsByRemote.clear();
+      if (registry.get(this.id) === this) registry.delete(this.id);
+    }
   }
   return { FakePeer, registry };
 }
