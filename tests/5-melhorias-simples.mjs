@@ -10,9 +10,9 @@ const storage = await importarDe(RAIZ)('js/storage.js');
 // sido salvo ainda, qualquer pontuação > 0 "bateria o recorde" e agendaria (com setTimeout)
 // um som que vazaria pra seção de teste seguinte.
 w.localStorage.setItem('snakeArenaBest', '999999');
-await importarDe(RAIZ)('js/main.js');
+await importarDe(RAIZ)('js/main_stable_342.js');
 const { state } = await importarDe(RAIZ)('js/state.js');
-const loop = await importarDe(RAIZ)('js/loop.js');
+const loop = await importarDe(RAIZ)('js/loop_stable_336.js');
 const $ = (id) => w.document.getElementById(id);
 const mudar = (id, v) => { $(id).value = v; $(id).dispatchEvent(new w.Event('change', { bubbles: true })); };
 
