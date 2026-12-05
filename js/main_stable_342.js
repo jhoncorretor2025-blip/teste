@@ -11,7 +11,7 @@ import { startGame, startOnlineHostGame, startClientGame, applyRemoteState, tryB
 import { render } from './render_stable_341.js';
 import { setupInput, setDir } from './input.js';
 import { unlockAudio, setMuted, toggleMusic, setSfxVolume, setMusicVolume } from './sound.js';
-import { loadTeamPrefs, saveTeamPrefs, loadBest, loadMuted, saveMuted, loadProfile, saveProfile, resetSettings, loadVibration, saveVibration, loadGamesPlayed, loadBestLength, loadAllModeBests, loadSessionGamesToday, loadLastPlayedAt, loadStreakDays, recordMatchResult, loadMatchHistory, loadUnlockedAchievements, unlockAchievement, trackCumulativeProgress, saveShortcuts, loadShortcuts, loadHunterSettings, saveHunterSettings, loadTotalPlaytime, loadTodayPlaytime, loadPlaytimeHistory, formatPlaytime } from './storage.js';
+import { loadTeamPrefs, saveTeamPrefs, loadBest, loadMuted, saveMuted, loadProfile, saveProfile, resetSettings, loadVibration, saveVibration, loadGamesPlayed, loadBestLength, saveBestLength, loadAllModeBests, loadSessionGamesToday, loadLastPlayedAt, loadStreakDays, recordMatchResult, loadMatchHistory, loadUnlockedAchievements, unlockAchievement, trackCumulativeProgress, saveShortcuts, loadShortcuts, loadHunterSettings, saveHunterSettings, loadTotalPlaytime, loadTodayPlaytime, loadPlaytimeHistory, formatPlaytime } from './storage.js';
 import { maybeShowTutorial, setupTutorial } from './tutorial.js';
 import { shareScoreCard } from './share.js';
 import { renderLeaderboard, toggleLeaderboard } from './leaderboard.js';
@@ -1205,6 +1205,7 @@ function doStart() {
   }
   if (net.isOnline() && net.isHost()) startOnlineHostGame();
   else startGame();
+  atualizarInterfacePausa();
 }
 
 // Mostra uma reação rápida (emoji) na tela, e a fileira de reações só aparece no online
@@ -1436,16 +1437,24 @@ $('startHero').addEventListener('click', doStart);
 $('startFromHostPanel').addEventListener('click', doStart);
 $('restart').addEventListener('click', () => {
   requestWakeLock();
+  const slotLocal = Number.isInteger(net.mySlot) ? net.mySlot : 0;
+  saveBestLength(state.snakes[slotLocal]?.length || 0);
   if (net.isOnline() && net.isHost()) startOnlineHostGame();
   else startGame();
+  atualizarInterfacePausa();
 });
-$('pause').addEventListener('click', () => state.paused = !state.paused);
+$('pause').addEventListener('click', () => definirPausa(!state.paused));
+$('pauseContinueBtn')?.addEventListener('click', () => definirPausa(false));
 
 $('back').addEventListener('click', () => {
   // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
   // acabou, sair direto é o esperado, sem precisar confirmar nada
   if (state.running && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) return;
+  const slotLocal = Number.isInteger(net.mySlot) ? net.mySlot : 0;
+  saveBestLength(state.snakes[slotLocal]?.length || 0);
   state.running = false;
+  state.paused = false;
+  atualizarInterfacePausa();
   clearInterval(state.timer);
   clearSavedGame();
   net.disconnect();
@@ -1782,7 +1791,10 @@ $('players').addEventListener('change', e => {
       recomputeLobbyTeams();
     }
   }
-  if (e.target.classList.contains('pshow')) state.show[i] = e.target.checked;
+  if (e.target.classList.contains('pshow')) {
+    state.show[i] = e.target.checked;
+    if (i === 0) { $('showMe').checked = state.show[0]; persistProfile(); }
+  }
   refreshHomeDashboard();
 });
 
@@ -1897,6 +1909,16 @@ $('players').addEventListener('input', e => {
 });
 
 $('myName').addEventListener('input', e => { state.names[0] = safe(e.target.value, 'Jhon'); persistProfile(); });
+$('showMe').addEventListener('change', e => {
+  state.show[0] = !!e.target.checked;
+  persistProfile();
+  render();
+});
+$('showOthers').addEventListener('change', e => {
+  state.showOthers = !!e.target.checked;
+  persistProfile();
+  render();
+});
 
 // Alterna entre joystick (bolinha), D-pad (setas) e arrastar o dedo (swipe) no celular
 const TOUCH_MODES = ['joystick', 'dpad', 'swipe'];
@@ -2090,8 +2112,30 @@ $('zoomToggle').addEventListener('click', () => {
 });
 
 function persistProfile() {
-  saveProfile({ name: state.names[0], color: state.colors[0], head: state.heads[0], pattern: state.patterns[0], palette: state.palettes[0], touchControl: state.touchControl, trailColor: state.trailColors[0], nameColor: state.nameColor });
+  saveProfile({ name: state.names[0], color: state.colors[0], head: state.heads[0], pattern: state.patterns[0], palette: state.palettes[0], touchControl: state.touchControl, trailColor: state.trailColors[0], nameColor: state.nameColor, showMe: state.show[0] !== false, showOthers: state.showOthers !== false });
 }
+
+function atualizarInterfacePausa() {
+  const pausado = !!(state.running && state.paused);
+  $('pauseOverlay')?.classList.toggle('hidden', !pausado);
+  const botao = $('pause');
+  if (botao) {
+    botao.textContent = pausado ? '▶️ Continuar' : '⏸️ Pausar';
+    botao.setAttribute('aria-pressed', pausado ? 'true' : 'false');
+  }
+}
+
+function definirPausa(valor) {
+  if (!state.running) return;
+  if (net.isOnline() && !net.isHost()) {
+    announce('Somente o anfitrião pode pausar a partida online.');
+    return;
+  }
+  state.paused = !!valor;
+  atualizarInterfacePausa();
+}
+
+document.addEventListener('mioquinhaPauseChanged', atualizarInterfacePausa);
 
 // --- Configuração da Minhoca Inimiga ---
 // Os valores vêm do código como padrão, mas agora podem ser alterados pela interface.
@@ -2332,6 +2376,10 @@ $('resetSettings').addEventListener('click', () => {
   saveVibration(true);
   $('vibrationOn').checked = true;
   $('myName').value = 'Jhon';
+  state.show[0] = true;
+  state.showOthers = true;
+  $('showMe').checked = true;
+  $('showOthers').checked = true;
   makePlayers();
 });
 
@@ -2388,6 +2436,10 @@ if (typeof savedVolumes.music === 'number') { $('musicVolume').value = Math.roun
 state.hunterConfig = loadHunterSettings(HUNTER_DEFAULTS);
 const profile = loadProfile();
 if (profile.name) { state.names[0] = profile.name; $('myName').value = profile.name; }
+if (typeof profile.showMe === 'boolean') state.show[0] = profile.showMe;
+if (typeof profile.showOthers === 'boolean') state.showOthers = profile.showOthers;
+$('showMe').checked = state.show[0] !== false;
+$('showOthers').checked = state.showOthers !== false;
 if (profile.color) state.colors[0] = profile.color;
 if (profile.head) state.heads[0] = profile.head;
 if (profile.pattern) state.patterns[0] = profile.pattern;
@@ -2847,8 +2899,36 @@ function renderAchievementsGallery() {
   if (!grid) return;
   const unlocked = loadUnlockedAchievements();
   const total = ACHIEVEMENTS.length;
-  const unlockedCount = unlocked.length;
+  const unlockedSet = new Set(unlocked);
+  const unlockedCount = ACHIEVEMENTS.filter((achievement) => unlockedSet.has(achievement.id)).length;
   const percent = total ? Math.round((unlockedCount / total) * 100) : 0;
+  const ranks = [
+    { min: 0, name: 'Recruta de Bronze', icon: '🥉' },
+    { min: 5, name: 'Guerreiro de Bronze', icon: '🛡️' },
+    { min: 15, name: 'Combatente de Prata', icon: '🥈' },
+    { min: 30, name: 'Guardião de Ouro', icon: '🥇' },
+    { min: 45, name: 'Elite de Platina', icon: '💠' },
+    { min: 60, name: 'Campeão Diamante', icon: '💎' },
+    { min: 75, name: 'Mestre da Arena', icon: '🏆' },
+    { min: 90, name: 'Lenda da Minhoca', icon: '👑' },
+  ];
+  const rank = [...ranks].reverse().find((item) => unlockedCount >= item.min) || ranks[0];
+  const rankIndex = ranks.findIndex((item) => item.name === rank.name);
+  const nextRank = ranks[rankIndex + 1] || null;
+  const rankPanel = $('achievementRankPanel');
+  if (rankPanel) {
+    $('achievementRankIcon').textContent = rank.icon;
+    $('achievementRankName').textContent = rank.name;
+    $('achievementRankPoints').textContent = unlockedCount.toLocaleString('pt-BR');
+    $('achievementRankNext').textContent = nextRank
+      ? `Faltam ${Math.max(0, nextRank.min - unlockedCount)} conquistas para ${nextRank.name}.`
+      : (unlockedCount >= total ? 'Todas as conquistas desbloqueadas! Você é uma lenda!' : 'Você alcançou a patente máxima! Continue desbloqueando conquistas.');
+    const rankProgress = nextRank
+      ? Math.max(0, Math.min(100, ((unlockedCount - rank.min) / (nextRank.min - rank.min)) * 100))
+      : (total ? Math.min(100, (unlockedCount / total) * 100) : 100);
+    $('achievementRankBar').style.width = rankProgress + '%';
+    rankPanel.dataset.rank = rank.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  }
   $('achievementsProgress').textContent = `${unlockedCount} de ${total} conquistas desbloqueadas`;
   $('achievementsPercent').textContent = percent + '%';
   $('achievementsOverallBar').style.width = percent + '%';
