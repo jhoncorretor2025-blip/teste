@@ -1457,6 +1457,7 @@ function tick() {
       foodsEaten: state.foodsEaten, eliminations: state.eliminations,
       alive: state.alive, boosting: state.boosting,
       show: state.show, showOthers: state.showOthers,
+      spawnProtectionUntil: state.spawnProtectionUntil,
       count: state.count, mission: state.mission, best: state.best,
       dirs: state.dirs, shake: state.shake, flash: state.flash,
       toast: state.toast,
@@ -1622,6 +1623,7 @@ export function applyRemoteState(msg) {
   state.eliminations = msg.eliminations || state.eliminations;
   const vivoAntes = state.alive[mySlot];
   state.alive = msg.alive || state.alive;
+  if (Array.isArray(msg.spawnProtectionUntil)) state.spawnProtectionUntil = msg.spawnProtectionUntil;
   // Quem entrou na sala (cliente) NÃO roda o kill() — quem roda é o anfitrião. Então o aviso
   // "fulano te eliminou" tem que ser montado AQUI, quando o pacote mostra que a SUA minhoca
   // passou de viva pra morta. O nome vem do aviso "💥 X eliminou Y!" que o anfitrião já manda.
