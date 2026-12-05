@@ -654,12 +654,18 @@ function stepMovement(indices) {
   });
 
   const die = {};
+  const blockedDuringProtection = {};
   indices.forEach(i => {
-    // A proteção inicial vale para a minhoca protegida como atacante e como alvo:
-    // ela continua se movendo, mas não sofre morte nem elimina outro jogador nesse período.
-    if (Date.now() < (state.spawnProtectionUntil?.[i] || 0)) return;
+    const protectedAtSpawn = Date.now() < (state.spawnProtectionUntil?.[i] || 0);
     const h = heads[i];
-    if (wall(h.x, h.y)) { die[i] = -1; return; }
+    if (wall(h.x, h.y)) {
+      if (protectedAtSpawn) blockedDuringProtection[i] = true;
+      else die[i] = -1;
+      return;
+    }
+    // Durante a proteção a minhoca pode atravessar adversários, mas não pode ser
+    // eliminada nem causar eliminações. Se apontar para uma parede, para na borda.
+    if (protectedAtSpawn) return;
     for (let j = 0; j < state.count; j++) {
       if (j === i || !state.alive[j]) continue;
       if (Date.now() < (state.spawnProtectionUntil?.[j] || 0)) continue; // não colide com quem acabou de nascer
@@ -685,6 +691,7 @@ function stepMovement(indices) {
       kill(i, die[i]);
       return;
     }
+    if (blockedDuringProtection[i]) return;
     const h = heads[i];
     state.snakes[i].unshift(h);
     const candidato = state.foods.find(q => q.x === h.x && q.y === h.y);
