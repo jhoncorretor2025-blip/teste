@@ -1,0 +1,30 @@
+name: Testes da Mioquinha
+
+on:
+  push:
+    branches:
+      - main
+      - correcoes-mioquinha-4-5-58
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: npm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependências de teste
+        run: npm install
+      - name: Verificar o projeto e executar todos os testes
+        run: npm test
