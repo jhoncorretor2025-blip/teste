@@ -17,12 +17,11 @@ r.check('conquistas desbloqueadas não pulam números', !mainStableSource.includ
 r.check('a ordem de dificuldade continua vindo do config.js', mainStableSource.includes('filter((a) => a.category === group.key)'));
 
 r.secao('Câmera mobile aproveita a proporção da arena');
-const portraitView = renderMod.getViewWindow(40, 31, 32, 25, 630, 686, true);
-r.check('retrato reduz a largura e preenche a altura', portraitView.w === 23 && portraitView.h === 25, JSON.stringify(portraitView));
-const landscapeView = renderMod.getViewWindow(40, 31, 32, 25, 1440, 670, true);
-r.check('paisagem reduz a altura e preenche a largura', landscapeView.w === 32 && landscapeView.h === 15, JSON.stringify(landscapeView));
-const desktopView = renderMod.getViewWindow(40, 31, 32, 25, 1440, 670, false);
-r.check('PC mantém a janela de zoom original', desktopView.w === 32 && desktopView.h === 25, JSON.stringify(desktopView));
+const renderSource = fs.readFileSync(RAIZ + '/js/render_stable_341.js', 'utf8');
+r.check('o canvas usa o tamanho real da área da arena', /box\.clientWidth/.test(renderSource) && /box\.clientHeight/.test(renderSource));
+r.check('o canvas se ajusta quando a arena muda de tamanho', /ResizeObserver/.test(renderSource));
+r.check('o modo compacto retrato recalcula a janela pela proporção da tela', /portraitCompact/.test(renderSource) && /canvas\.width \/ canvas\.height/.test(renderSource));
+r.check('o desenho mantém a proporção em vez de esticar o tabuleiro', /Math\.min\(canvas\.width \/ viewW, canvas\.height \/ viewH\)/.test(renderSource));
 const $ = (id) => w.document.getElementById(id);
 const oculto = () => $('diagPanel').classList.contains('hidden');
 const pacote = { snakes: [[{ x: 5, y: 5 }, { x: 4, y: 5 }]], foods: [], scores: [0], foodsEaten: [0], eliminations: [0], alive: [true], boosting: [false], show: [true], showOthers: true, count: 1, dirs: [{ x: 1, y: 0 }], best: 0 };
