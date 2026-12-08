@@ -11,14 +11,15 @@ import { syncSettings, label } from './players.js';
 import { startMission, trackFoodForMission, trackComboForMission, trackScoreForMission, renderMission, trackEliminationForMission, trackDeathForMission, checkSurvivalMission } from './mission.js';
 import { sfx } from './sound.js';
 import { vibrate, announce, setVibrationEnabled } from './utils.js';
-import { saveBest, saveBestByMode, addToLeaderboard, incrementGamesPlayed, GAME_MILESTONES, addPlaytime, incrementSessionGames, loadSessionGamesToday, loadTotalPlaytime, formatPlaytime, updateStreakAndLastPlayed, unlockAchievement, trackCumulativeProgress } from './storage.js';
+import { saveBest, saveBestByMode, saveBestLength, addToLeaderboard, incrementGamesPlayed, GAME_MILESTONES, addPlaytime, incrementSessionGames, loadSessionGamesToday, loadTotalPlaytime, formatPlaytime, updateStreakAndLastPlayed, unlockAchievement, trackCumulativeProgress } from './storage.js';
 import { isHost, isOnline, broadcastState, broadcastRaw, connectedCount, mySlot } from './net.js';
 import { startProgressionChallenge, trackProgressionEvent, rewardFood, rewardMatchStart, rewardMilestone, claimStreakReward, awardLeagueRun, addLeaguePoints } from './progression.js';
 import { startPerformanceRun, samplePerformanceRun, finishPerformanceRun } from './performance.js';
 import { startNegativeEvents, stopNegativeEvents, shouldSkipMovement } from './negative_events.js';
 
 let currentInterval = 160;
-let tickCount = 0; // guarda o intervalo do tick atual, pra calcular chances por segundo direito
+let tickCount = 0;
+let bestLengthSaved = 0; // maior tamanho já gravado nesta sessão (evita gravar a cada tick) // guarda o intervalo do tick atual, pra calcular chances por segundo direito
 let clientReadyFallbackTimer = null;
 let remoteProgressSnapshot = { alive:false, score:0, food:0, length:0, runStartedAt:0 };
 let remoteStateSession = '';
@@ -1346,6 +1347,7 @@ function tick() {
     const mySnake = state.snakes[mySlot] || [];
     trackProgressionEvent('survive', Math.floor((Date.now() - state.spawnedAt[mySlot]) / 1000));
     trackProgressionEvent('length', mySnake.length);
+    if (mySnake.length > bestLengthSaved) { bestLengthSaved = saveBestLength(mySnake.length); }
     samplePerformanceRun({ score: state.scores[mySlot] || 0, length: mySnake.length, food: state.foodsEaten[mySlot] || 0 });
     const survivedMs = Date.now() - state.spawnedAt[mySlot];
     if (survivedMs >= 20000) announceAchievement(unlockAchievement('survive_20'));

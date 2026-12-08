@@ -1,3 +1,6 @@
+## [4.5.58] — 2026-12-08
+- 🐍 **10 correções testadas no site:** nome do jogador e "Mostrar meu nome" agora salvam de verdade; campo de código da sala no modo simples não fica mais espremido; pause mostra aviso "Pausado" e botão "Continuar"; tempo pausado não conta mais pra sobrevivência; botão Menu funciona pausado; diálogo de virar o celular escondido não lava mais o cabeçalho; "Maior cobra" e tempo total da tela de progresso mostram os valores reais; desafio de sobreviver 90s só completa com 90s de verdade; barra de abas fixa não cobre mais o fim dos cards.
+
 ## [4.5.57] — 2026-11-01
 - 📱 **Arena em paisagem corrigida:** limita a altura do campo em telas baixas para que a parte inferior não fique fora da tela.
 - 🕹️ **Joystick e controles ajustados:** mantêm o controle inteiro dentro da arena, com tamanho adequado em modo paisagem.

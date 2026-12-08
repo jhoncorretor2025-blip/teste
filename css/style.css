@@ -8181,3 +8181,29 @@ main,
     bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
+
+/* v4.5.58 — correções testadas no site publicado */
+/* 2) Campo de código/link da sala (modo simples) nunca espremido atrás do botão */
+.onlineSimpleLinkRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.onlineSimpleLinkRow .input{width:100%;min-width:160px;min-height:48px;font-size:16px}
+.onlineSimpleLinkRow .btn{position:static;min-width:108px}
+@media(max-width:700px){
+  .onlineSimpleLinkRow{grid-template-columns:minmax(0,1fr)}
+  .onlineSimpleLinkRow .btn{width:100%;min-height:48px}
+}
+/* 3) Aviso visual de Pausado sobre a arena (sem bloquear os botões de baixo) */
+.arena{position:relative}
+.pausedOverlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(4,10,22,.55);color:#fff;font-size:1.6rem;font-weight:900;text-align:center;pointer-events:none;border-radius:inherit}
+.pausedOverlay small{font-size:.8rem;font-weight:700;color:#cfe3ff}
+.pausedOverlay.hidden{display:none}
+/* 5) Botões da partida sempre clicáveis, mesmo com camadas de toque por cima */
+.gameMainActions{position:relative;z-index:30}
+.gameMainActions .btn{pointer-events:auto;touch-action:manipulation}
+/* 6) Diálogo de paisagem escondido não lava o cabeçalho nem bloqueia toques */
+.landscapeHint{visibility:hidden}
+.landscapeHint.show{visibility:visible}
+/* 9) Barra de abas fixa não cobre o fim dos cards ao rolar */
+@media(max-width:700px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}

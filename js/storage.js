@@ -293,6 +293,7 @@ export function saveHunterSettings(settings) {
 
 // Formata milissegundos num texto amigável tipo "2h 15min" ou "38min"
 export function formatPlaytime(ms) {
+  if (ms > 0 && ms < 60000) return `${Math.floor(ms / 1000)}s`;
   const totalMinutes = Math.floor(ms / 60000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;

@@ -212,13 +212,14 @@ export function startProgressionChallenge() {
 function applyChallengeProgress(challenge, type, value) {
   if (!challenge || challenge.completed || challenge.type !== type) return false;
   const amount = Number(value) || 0;
-  if (['combo','score','length'].includes(type)) {
+  if (['combo','score','length','survive'].includes(type)) {
     challenge.progress = Math.max(Number(challenge.progress) || 0, amount);
   } else {
     challenge.progress = (Number(challenge.progress) || 0) + amount;
   }
-  // O loop envia o tempo sobrevivido da vida atual como "value". Isso também faz o
-  // Desafio do Dia funcionar corretamente: ficar com a página aberta não conta como jogo.
+  // O loop envia o tempo sobrevivido da vida atual como "value" a CADA tick, então
+  // 'survive' guarda o MAIOR valor (acima), nunca soma — somando, o desafio de 90s
+  // completava em poucos segundos de partida.
   if (challenge.progress >= challenge.target) {
     challenge.progress = challenge.target;
     challenge.completed = true;

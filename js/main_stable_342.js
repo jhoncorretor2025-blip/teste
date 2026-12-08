@@ -1441,10 +1441,38 @@ $('restart').addEventListener('click', () => {
 });
 $('pause').addEventListener('click', () => state.paused = !state.paused);
 
+// Feedback visual do pause + desconto do tempo pausado. O botão/tecla só mudam
+// state.paused (input.js também), então uma vigia curta sincroniza a tela com o
+// estado real: texto do botão, aviso "Pausado" e o relógio de sobrevivência
+// (spawnedAt é hora do relógio — sem empurrar pra frente ao retomar, o tempo
+// parado contava pro desafio de sobreviver e pras conquistas).
+let pauseStartedAt = 0;
+setInterval(() => {
+  const btn = $('pause');
+  if (btn) {
+    const label = state.paused ? '▶️ Continuar' : '⏸️ Pausar';
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.setAttribute('aria-pressed', String(!!state.paused));
+  }
+  $('pausedOverlay')?.classList.toggle('hidden', !(state.paused && state.running));
+  if (state.paused && state.running && !pauseStartedAt) pauseStartedAt = Date.now();
+  if (!state.paused && pauseStartedAt) {
+    const pausedMs = Date.now() - pauseStartedAt;
+    pauseStartedAt = 0;
+    if (state.running && pausedMs > 0) {
+      state.spawnedAt = state.spawnedAt.map(t => t ? t + pausedMs : t);
+      if (state.tournamentRoundEndsAt) state.tournamentRoundEndsAt += pausedMs;
+      if (state.hunterEndsAt) state.hunterEndsAt += pausedMs;
+    }
+  }
+  if (!state.running) pauseStartedAt = 0;
+}, 200);
+
 $('back').addEventListener('click', () => {
   // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
   // acabou, sair direto é o esperado, sem precisar confirmar nada
-  if (state.running && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) return;
+  if (state.running && !state.paused && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) return;
+  state.paused = false;
   state.running = false;
   clearInterval(state.timer);
   clearSavedGame();
@@ -1508,6 +1536,7 @@ function updateTopRecordDisplay() {
   $('progressRecordMini')?.replaceChildren(document.createTextNode(`🏅 ${best}`));
   $('progressBestValue')?.replaceChildren(document.createTextNode(String(best)));
   $('progressGamesValue')?.replaceChildren(document.createTextNode(String(loadGamesPlayed() || 0)));
+  $('progressLengthValue')?.replaceChildren(document.createTextNode(String(loadBestLength() || 0)));
   $('progressSessionValue')?.replaceChildren(document.createTextNode(String(loadSessionGamesToday() || 0)));
   refreshHomeDashboard();
 }
@@ -1893,10 +1922,20 @@ $('players').addEventListener('input', e => {
   if (e.target.classList.contains('pname')) {
     const i = +e.target.dataset.i;
     state.names[i] = safe(e.target.value, `Jogador ${i + 1}`);
+    // O nome do Jogador 1 mora em dois campos (cartão e Personalização): sem
+    // sincronizar e salvar aqui, o outro campo (ainda "Jhon") sobrescrevia ao jogar/recarregar.
+    if (i === 0) { $('myName').value = e.target.value; persistProfile(); }
   }
 });
 
-$('myName').addEventListener('input', e => { state.names[0] = safe(e.target.value, 'Jhon'); persistProfile(); });
+$('myName').addEventListener('input', e => {
+  state.names[0] = safe(e.target.value, 'Jhon');
+  const cardName = document.querySelector('.pname[data-i="0"]');
+  if (cardName) cardName.value = e.target.value;
+  persistProfile();
+});
+
+$('showMe').addEventListener('change', e => { state.show[0] = e.target.checked; persistProfile(); });
 
 // Alterna entre joystick (bolinha), D-pad (setas) e arrastar o dedo (swipe) no celular
 const TOUCH_MODES = ['joystick', 'dpad', 'swipe'];
@@ -2090,7 +2129,7 @@ $('zoomToggle').addEventListener('click', () => {
 });
 
 function persistProfile() {
-  saveProfile({ name: state.names[0], color: state.colors[0], head: state.heads[0], pattern: state.patterns[0], palette: state.palettes[0], touchControl: state.touchControl, trailColor: state.trailColors[0], nameColor: state.nameColor });
+  saveProfile({ name: state.names[0], showName: state.show[0] !== false, color: state.colors[0], head: state.heads[0], pattern: state.patterns[0], palette: state.palettes[0], touchControl: state.touchControl, trailColor: state.trailColors[0], nameColor: state.nameColor });
 }
 
 // --- Configuração da Minhoca Inimiga ---
@@ -2388,6 +2427,7 @@ if (typeof savedVolumes.music === 'number') { $('musicVolume').value = Math.roun
 state.hunterConfig = loadHunterSettings(HUNTER_DEFAULTS);
 const profile = loadProfile();
 if (profile.name) { state.names[0] = profile.name; $('myName').value = profile.name; }
+if (typeof profile.showName === 'boolean') { state.show[0] = profile.showName; $('showMe').checked = profile.showName; }
 if (profile.color) state.colors[0] = profile.color;
 if (profile.head) state.heads[0] = profile.head;
 if (profile.pattern) state.patterns[0] = profile.pattern;
