@@ -1471,9 +1471,11 @@ setInterval(() => {
 $('back').addEventListener('click', () => {
   // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
   // acabou, sair direto é o esperado, sem precisar confirmar nada
-  if (state.running && !state.paused && !confirm('Tem certeza que quer voltar ao menu? O progresso da partida local será salvo. Salas online não podem ser retomadas depois de sair.')) return;
+  if (net.isOnline() && state.running && !confirm('Quer sair da sala online? Ela não poderá ser retomada depois de sair.')) return;
   // Grava o estado mais recente antes de parar o loop; assim o Menu não apaga a partida.
   saveCurrentGame();
+  // Atualiza o botão com o salvamento recém-gravado, não com o snapshot antigo da abertura da página.
+  atualizarBotaoContinuarPartida();
   state.paused = false;
   state.running = false;
   clearInterval(state.timer);
@@ -2869,16 +2871,26 @@ updateConnectionTypeDisplay();
 
 // Se tinha uma partida local rolando quando o navegador fechou sem querer, oferece
 // continuar de onde parou — só aparece se realmente tiver algo salvo, e some depois de usado
-const savedGame = loadSavedGame();
-if (savedGame) {
-  $('resumeGameBtn').classList.remove('hidden');
-  $('resumeGameBtn').addEventListener('click', () => {
-    document.querySelector('.siteHeader').classList.add('hidden');
-    requestWakeLock();
-    resumeSavedGame(savedGame);
-    $('resumeGameBtn').classList.add('hidden');
-  });
+function atualizarBotaoContinuarPartida() {
+  const snap = loadSavedGame();
+  $('resumeGameBtn').classList.toggle('hidden', !snap);
+  return snap;
 }
+
+// Sempre lê o salvamento mais recente no clique. Assim, uma partida salva ao voltar
+// para o menu aparece sem precisar recarregar a página.
+$('resumeGameBtn').addEventListener('click', () => {
+  const snap = atualizarBotaoContinuarPartida();
+  if (!snap) return;
+  if (!resumeSavedGame(snap)) {
+    atualizarBotaoContinuarPartida();
+    return;
+  }
+  document.querySelector('.siteHeader').classList.add('hidden');
+  requestWakeLock();
+  $('resumeGameBtn').classList.add('hidden');
+});
+atualizarBotaoContinuarPartida();
 
 // Galeria de Conquistas — filtros rápidos + progresso geral.
 let achievementFilter = 'all';
