@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - fix/menu-salvar-partida-4-5-59
+    paths-ignore:
+      - tests-output.log
 permissions:
   contents: write
 jobs:
@@ -25,8 +27,19 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Atualizar mapa do código
         run: npm run mapa
-      - name: Rodar a suíte completa
-        run: npm test
+      - name: Rodar a suíte completa e registrar o resultado
+        run: |
+          set +e
+          npm test 2>&1 | tee tests-output.log
+          resultado=${PIPESTATUS[0]}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests-output.log
+          if ! git diff --cached --quiet; then
+            git commit -m "Registra resultado da suíte de testes"
+            git push
+          fi
+          exit "$resultado"
       - name: Conferir o projeto
         run: npm run verificar
       - name: Registrar mapa gerado
