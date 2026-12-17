@@ -392,27 +392,50 @@ const SAVE_FIELDS = [
   'teamMode', 'teams', 'tournamentMode', 'tournamentRound', 'tournamentWins',
   'tournamentRoundScore', 'tournamentRoundEndsAt', 'zoom',
   'snakes', 'alive', 'dirs', 'nextDirs', 'foods', 'scores', 'foodsEaten', 'starsCollected', 'grow',
-  'respawnAt', 'milestones', 'eliminations', 'boosting', 'boostUsedCount', 'mission',
+  'respawnAt', 'spawnedAt', 'milestones', 'eliminations', 'boosting', 'boostUsedCount', 'mission',
   'hunterActive', 'hunterSnake', 'hunterDir', 'hunterEndsAt', 'hunterMilestoneIndex', 'hunterStartedAt',
   'hunterZones', 'hunterZoneCompleted', 'hunterZoneProgress', 'hunterZoneCurrent', 'hunterZoneEnteredAt', 'hunterZoneHoldProgress',
   'secondPlaceBonusTarget', 'secondPlaceBonusRemaining', 'secondPlaceBonusCollected',
 ];
 
+function temJogadorVivoNoSalvamento(snap) {
+  if (!snap || !Array.isArray(snap.alive) || !Array.isArray(snap.snakes)) return false;
+  const count = Math.min(6, Math.max(0, Number(snap.count) || 0));
+  for (let i = 0; i < count; i++) {
+    const cabeca = snap.snakes[i]?.[0];
+    if (snap.alive[i] === true && cabeca &&
+        Number.isFinite(cabeca.x) && Number.isFinite(cabeca.y)) return true;
+  }
+  return false;
+}
+
 function snapshotGameState() {
-  if (isOnline()) return; // online nunca salva — a sala já não existiria mais depois
-  if (!state.running) return;
+  if (isOnline()) return false; // online nunca salva — a sala já não existiria mais depois
+  if (!state.running) return false;
   const snap = { ts: Date.now() };
   for (const key of SAVE_FIELDS) snap[key] = state[key];
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); } catch {}
+  // Não grava uma partida encerrada: ela não pode ser retomada nem gerar conquistas falsas.
+  if (!temJogadorVivoNoSalvamento(snap)) {
+    clearSavedGame();
+    return false;
+  }
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+    return true;
+  } catch { return false; }
 }
 
 export function loadSavedGame() {
   try {
     const snap = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!snap) return null;
-    if (Date.now() - snap.ts > 30 * 60 * 1000) { clearSavedGame(); return null; } // mais de 30min, descarta
+    if (!Number.isFinite(snap.ts) || Date.now() - snap.ts > 30 * 60 * 1000 ||
+        !temJogadorVivoNoSalvamento(snap)) {
+      clearSavedGame();
+      return null;
+    }
     return snap;
-  } catch { return null; }
+  } catch { clearSavedGame(); return null; }
 }
 
 export function clearSavedGame() {
@@ -421,7 +444,7 @@ export function clearSavedGame() {
 
 // Salva imediatamente antes de voltar ao menu, sem depender do intervalo de 3 segundos.
 export function saveCurrentGame() {
-  snapshotGameState();
+  return snapshotGameState();
 }
 
 setInterval(snapshotGameState, 3000);
@@ -429,7 +452,19 @@ setInterval(snapshotGameState, 3000);
 // Retoma uma partida salva — não passa pela contagem regressiva, já entra direto de
 // onde parou, com o jogo já rodando
 export function resumeSavedGame(snap) {
+  if (!temJogadorVivoNoSalvamento(snap)) {
+    clearSavedGame();
+    return false;
+  }
   for (const key of SAVE_FIELDS) if (key in snap) state[key] = snap[key];
+  // Salvamentos antigos não tinham esse relógio. Reiniciar só o tempo de sobrevivência
+  // impede que a pessoa ganhe conquistas imediatamente ao continuar uma partida antiga.
+  if (!Array.isArray(state.spawnedAt)) state.spawnedAt = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < state.count; i++) {
+    if (state.alive[i] && (!Number.isFinite(state.spawnedAt[i]) || state.spawnedAt[i] <= 0)) {
+      state.spawnedAt[i] = Date.now();
+    }
+  }
   switchScreen('menu', 'game');
   $('overlay').classList.add('hidden');
   $('badge').textContent = (state.mode === 'turbo' ? '⚡ TURBO WORMS' : '🏆 CLÁSSICO') + (state.noWalls ? ' 🌀' : '');
@@ -444,6 +479,7 @@ export function resumeSavedGame(snap) {
   render();
   setTimeout(render, 250); // mesma proteção do startClientGame — corrige o canvas depois da transição de tela
   state.timer = setInterval(tick, currentInterval);
+  return true;
 }
 
 export function startGame() {
