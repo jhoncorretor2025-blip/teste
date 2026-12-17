@@ -43,7 +43,7 @@ r.check('nome do cartão sincroniza e salva', main.includes("$('myName').value =
 r.check('"Mostrar meu nome" persiste no perfil', main.includes('showName: state.show[0]') && main.includes('profile.showName'));
 r.check('pause tem aviso visual e botão Continuar', index.includes('id="pausedOverlay"') && main.includes("'▶️ Continuar'"));
 r.check('tempo pausado é descontado da sobrevivência', main.includes('state.spawnedAt = state.spawnedAt.map'));
-r.check('Menu pausado sai sem confirm', main.includes('!state.paused && !confirm'));
+r.check('Menu durante a partida salva o progresso sem pedir confirmação', main.includes('if (state.running && !net.isOnline()) snapshotGameState();') && !main.includes('!state.paused && !confirm'));
 r.check('loop ativo salva maior cobra', loop.includes('saveBestLength(mySnake.length)'));
 r.check('tela de progresso preenche maior cobra', main.includes("$('progressLengthValue')"));
 r.check('campo da sala simples tem largura mínima', css.includes('.onlineSimpleLinkRow .input{width:100%;min-width:160px'));
