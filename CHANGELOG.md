@@ -1,3 +1,9 @@
+## [Não lançado]
+- 🧭 **Menu durante a partida:** saída local sem confirmação que pode ser bloqueada no celular; o progresso é salvo antes de parar o jogo e o botão Continuar é atualizado na mesma visita ao menu.
+- 💾 **Retomada protegida:** só aceita salvamentos com pelo menos uma minhoca viva e posição válida; saves inválidos são descartados para evitar abrir em “Você morreu!” com zero vivos.
+- 🏆 **Conquistas corretas após retomar:** o horário de nascimento das minhocas passa a ser salvo; saves antigos sem esse dado reiniciam apenas o relógio de sobrevivência, evitando desbloqueios falsos imediatos.
+- 🔒 **Compatibilidade:** chave `snakeArenaSavedGame` e demais chaves de localStorage mantidas; partidas online continuam sem salvamento.
+
 ## [4.5.59] — 2026-12-17
 - 💾 **Botão Menu preserva a partida local:** salva o estado imediatamente antes de sair, sem apagar o progresso. Em salas online, o aviso explica que a sessão não pode ser retomada depois de sair.
 
