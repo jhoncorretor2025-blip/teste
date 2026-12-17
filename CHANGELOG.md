@@ -1,3 +1,6 @@
+## [4.5.59] — 2026-12-17
+- 💾 **Botão Menu preserva a partida local:** salva o estado imediatamente antes de sair, sem apagar o progresso. Em salas online, o aviso explica que a sessão não pode ser retomada depois de sair.
+
 ## [4.5.58] — 2026-12-08
 - 🐍 **10 correções testadas no site:** nome do jogador e "Mostrar meu nome" agora salvam de verdade; campo de código da sala no modo simples não fica mais espremido; pause mostra aviso "Pausado" e botão "Continuar"; tempo pausado não conta mais pra sobrevivência; botão Menu funciona pausado; diálogo de virar o celular escondido não lava mais o cabeçalho; "Maior cobra" e tempo total da tela de progresso mostram os valores reais; desafio de sobreviver 90s só completa com 90s de verdade; barra de abas fixa não cobre mais o fim dos cards.
 

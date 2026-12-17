@@ -1,3 +1,8 @@
+## v4.5.59 — preservar a partida ao voltar ao menu
+**Decisão:** ao tocar em Menu durante uma partida local, salvar imediatamente o estado atual e manter o registro no `localStorage` para permitir a retomada.
+**Motivo:** sair da partida não deve apagar o progresso nem depender do intervalo automático de salvamento.
+**Cuidados:** não alterar a chave `snakeArenaSavedGame`; partidas online continuam sem salvamento, pois dependem da sala ativa.
+
 ## v4.5.8 — dashboard inicial compacto
 **Decisão:** reduzir visualmente o painel inicial e deixar detalhes avançados nas áreas próprias.
 **Motivo:** havia informação demais antes do botão de configuração/jogo, especialmente mapa, prévia da minhoca e textos auxiliares. O jogador deve identificar rapidamente a partida e iniciar sem rolar uma tela cheia de detalhes.

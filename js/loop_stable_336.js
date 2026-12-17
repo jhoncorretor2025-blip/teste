@@ -419,6 +419,11 @@ export function clearSavedGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch {}
 }
 
+// Salva imediatamente antes de voltar ao menu, sem depender do intervalo de 3 segundos.
+export function saveCurrentGame() {
+  snapshotGameState();
+}
+
 setInterval(snapshotGameState, 3000);
 
 // Retoma uma partida salva — não passa pela contagem regressiva, já entra direto de

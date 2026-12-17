@@ -7,7 +7,7 @@ import { VERSION, COLORS, ZOOM_LEVELS, REACTIONS, ACHIEVEMENTS, BOARD_THEMES, SN
 import { planTeams } from './teams.js';
 import { state } from './state.js';
 import { makePlayers, label } from './players.js';
-import { startGame, startOnlineHostGame, startClientGame, applyRemoteState, tryBoost, updateGamesPlayedBadge, switchScreen, updateSessionStatsDisplay, loadSavedGame, clearSavedGame, resumeSavedGame } from './loop_stable_336.js';
+import { startGame, startOnlineHostGame, startClientGame, applyRemoteState, tryBoost, updateGamesPlayedBadge, switchScreen, updateSessionStatsDisplay, loadSavedGame, clearSavedGame, resumeSavedGame, saveCurrentGame } from './loop_stable_336.js';
 import { render } from './render_stable_341.js';
 import { setupInput, setDir } from './input.js';
 import { unlockAudio, setMuted, toggleMusic, setSfxVolume, setMusicVolume } from './sound.js';
@@ -1471,11 +1471,12 @@ setInterval(() => {
 $('back').addEventListener('click', () => {
   // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
   // acabou, sair direto é o esperado, sem precisar confirmar nada
-  if (state.running && !state.paused && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) return;
+  if (state.running && !state.paused && !confirm('Tem certeza que quer voltar ao menu? O progresso da partida local será salvo. Salas online não podem ser retomadas depois de sair.')) return;
+  // Grava o estado mais recente antes de parar o loop; assim o Menu não apaga a partida.
+  saveCurrentGame();
   state.paused = false;
   state.running = false;
   clearInterval(state.timer);
-  clearSavedGame();
   net.disconnect();
   sessionWins = {};
   updateSessionScoreDisplay();
