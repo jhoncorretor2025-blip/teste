@@ -7,7 +7,7 @@ import { VERSION, COLORS, ZOOM_LEVELS, REACTIONS, ACHIEVEMENTS, BOARD_THEMES, SN
 import { planTeams } from './teams.js';
 import { state } from './state.js';
 import { makePlayers, label } from './players.js';
-import { startGame, startOnlineHostGame, startClientGame, applyRemoteState, tryBoost, updateGamesPlayedBadge, switchScreen, updateSessionStatsDisplay, loadSavedGame, clearSavedGame, resumeSavedGame } from './loop_stable_336.js';
+import { startGame, startOnlineHostGame, startClientGame, applyRemoteState, tryBoost, updateGamesPlayedBadge, switchScreen, updateSessionStatsDisplay, loadSavedGame, clearSavedGame, resumeSavedGame, snapshotGameState } from './loop_stable_336.js';
 import { render } from './render_stable_341.js';
 import { setupInput, setDir } from './input.js';
 import { unlockAudio, setMuted, toggleMusic, setSfxVolume, setMusicVolume } from './sound.js';
@@ -1469,13 +1469,13 @@ setInterval(() => {
 }, 200);
 
 $('back').addEventListener('click', () => {
-  // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
-  // acabou, sair direto é o esperado, sem precisar confirmar nada
-  if (state.running && !state.paused && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) return;
+  // Antes de voltar ao menu, grava uma fotografia da partida local em andamento.
+  // Assim o botão Menu não descarta o progresso e a pessoa pode continuar depois.
+  if (state.running && !net.isOnline()) snapshotGameState();
+  else clearSavedGame();
   state.paused = false;
   state.running = false;
   clearInterval(state.timer);
-  clearSavedGame();
   net.disconnect();
   sessionWins = {};
   updateSessionScoreDisplay();

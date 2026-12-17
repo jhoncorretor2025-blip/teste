@@ -398,7 +398,7 @@ const SAVE_FIELDS = [
   'secondPlaceBonusTarget', 'secondPlaceBonusRemaining', 'secondPlaceBonusCollected',
 ];
 
-function snapshotGameState() {
+export function snapshotGameState() {
   if (isOnline()) return; // online nunca salva — a sala já não existiria mais depois
   if (!state.running) return;
   const snap = { ts: Date.now() };
