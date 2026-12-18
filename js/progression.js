@@ -85,6 +85,14 @@ function dailyIndex(dateKey) {
 function syncDailyChallenge(data) {
   const dateKey = localDateKey();
   if (data.dailyChallenge?.dateKey === dateKey) return false;
+  // Saves antigos já tinham um desafio, mas ainda não gravavam dateKey.
+  // Adota o desafio existente como o de hoje em vez de apagá-lo ao atualizar o jogo.
+  if (data.dailyChallenge && !data.dailyChallenge.dateKey) {
+    data.dailyChallenge.dateKey = dateKey;
+    data.dailyChallenge.progress = Math.max(0, Number(data.dailyChallenge.progress) || 0);
+    data.dailyChallenge.completed = !!data.dailyChallenge.completed;
+    return true;
+  }
   const base = DAILY_CHALLENGES[dailyIndex(dateKey)];
   data.dailyChallenge = { ...base, dateKey, progress:0, completed:false, startedAt:Date.now() };
   data.dailyCompletedCount = Number(data.dailyCompletedCount) || 0;
