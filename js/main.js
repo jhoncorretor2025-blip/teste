@@ -266,7 +266,7 @@ updateOnlineLobbyUI();
 renderOnlineLobby();
 
 $('hostBtn').addEventListener('click', () => {
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     $('roomStatus').textContent = '📡 Sem conexão com a internet — o multiplayer online precisa de internet pra funcionar. O modo local continua funcionando normalmente!';
     return;
   }
@@ -608,7 +608,7 @@ function extractRoomCode(raw) {
 $('joinBtn').addEventListener('click', () => {
   const code = extractRoomCode($('joinCode').value);
   if (!code) return;
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     $('joinStatus').textContent = '📡 Sem conexão com a internet — não dá pra entrar numa sala sem internet. Confere o wi-fi ou os dados móveis.';
     return;
   }
@@ -2142,7 +2142,7 @@ document.querySelectorAll('.onlineModeBtn').forEach((btn) => {
 });
 
 $('onlineSimpleCreateBtn')?.addEventListener('click', () => {
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     $('onlineSimpleStatus').textContent = '📡 Sem internet. Conecte-se e tente novamente.';
     return;
   }
