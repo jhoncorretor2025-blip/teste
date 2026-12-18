@@ -1829,11 +1829,11 @@ function drawMinimap() {
       ctx.fillStyle = isMe ? '#ffe08a' : '#ffffff';
       ctx.textAlign = 'left';
       const nomeBase = l.nome.length > 10 ? l.nome.slice(0, 9) + '…' : l.nome;
-      const nome = isMe ? '★ VOCÊ · ' + nomeBase : nomeBase;
+      const nome = isMe ? '★ ' + nomeBase : nomeBase;
       ctx.fillText(nome, mx + 15, y);
       ctx.textAlign = 'right';
       ctx.fillStyle = isMe ? '#ffe08a' : '#ffffff';
-      ctx.fillText(String(l.pontos) + ' pts', mx + mmW - 6, y);
+      ctx.fillText(String(l.pontos), mx + mmW - 6, y);
     });
     ctx.restore();
   }
