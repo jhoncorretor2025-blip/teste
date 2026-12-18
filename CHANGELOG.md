@@ -1,4 +1,9 @@
 ## [Não lançado]
+- 🛠️ **Ferramentas de manutenção:** pré-validação do bump de versão evita gravações parciais; formatador CSS mantém comentários e resultado estável.
+- 🌐 **Salas online:** criação/entrada não presume falta de internet quando o navegador não informa `navigator.onLine`; o aviso de senha incorreta recebe tempo para ser entregue antes do fechamento da conexão.
+- 🧭 **Radar:** legenda identifica o jogador local com `★ Nome` e mostra a pontuação como número separado.
+- 🏆 **Desafio diário:** saves antigos sem `dateKey` preservam o desafio e o progresso existentes ao abrir uma versão nova.
+- 🧩 **Compatibilidade da galeria de conquistas:** restaurado o snapshot dos contadores cumulativos, sem expor o cache interno para alterações acidentais.
 - 🧭 **Menu durante a partida:** saída local sem confirmação que pode ser bloqueada no celular; o progresso é salvo antes de parar o jogo e o botão Continuar é atualizado na mesma visita ao menu.
 - 💾 **Retomada protegida:** só aceita salvamentos com pelo menos uma minhoca viva e posição válida; saves inválidos são descartados para evitar abrir em “Você morreu!” com zero vivos.
 - 🏆 **Conquistas corretas após retomar:** o horário de nascimento das minhocas passa a ser salvo; saves antigos sem esse dado reiniciam apenas o relógio de sobrevivência, evitando desbloqueios falsos imediatos.
