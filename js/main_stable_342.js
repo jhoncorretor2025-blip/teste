@@ -610,7 +610,6 @@ $('editOnlinePlayerNameBtn')?.addEventListener('click', () => {
   }
   const nomeAtual = String(state.names[0] || 'Jhon');
   const novoNome = window.prompt('Digite seu nome (máximo 18 caracteres):', nomeAtual);
-  if (novoNome === null) return;
   if (novoNome == null) return; // prompt pode retornar null ou undefined em navegadores/testes sem suporte
   const nomeLimpo = safe(novoNome.replace(/[<>]/g, '').trim().slice(0, 18), '').trim();
   if (!nomeLimpo) {
