@@ -228,7 +228,9 @@ net.setHandlers({
     state.names = msg.names || state.names;
     // Usa o nome enviado no pedido de entrada; não reaplica o perfil a cada estado,
     // pois isso impediria o anfitrião de corrigir um nome errado no lobby.
-    if (net.mySlot > 0 && clientLocalPlayerName) state.names[net.mySlot] = clientLocalPlayerName;
+    if (net.mySlot > 0) {
+      if (clientLocalPlayerName) state.names[net.mySlot] = clientLocalPlayerName;
+    }
     state.heads = msg.heads || state.heads;
     state.patterns = msg.patterns || state.patterns;
     state.palettes = msg.palettes || state.palettes;
@@ -469,7 +471,7 @@ function syncSavedOnlineName() {
 function createOnlineRoom(opcoes = {}) {
   const onlineName = syncSavedOnlineName();
   const simples = opcoes.simples === true;
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     mostrarStatusCriacao('📡 Sem conexão com a internet — o multiplayer online precisa de internet.');
     return;
   }
@@ -962,7 +964,7 @@ $('joinBtn').addEventListener('click', () => {
   }
 
   if (!code) return;
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     $('joinStatus').textContent = '📡 Sem conexão com a internet — não dá pra entrar em uma sala sem internet.';
     return;
   }
