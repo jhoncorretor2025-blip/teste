@@ -367,7 +367,7 @@ document.querySelectorAll('.onlineModeBtn').forEach((btn) => {
 });
 
 $('onlineSimpleCreateBtn')?.addEventListener('click', () => {
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     $('onlineSimpleStatus').textContent = '📡 Sem internet. Conecte-se e tente novamente.';
     return;
   }
@@ -609,6 +609,7 @@ $('editOnlinePlayerNameBtn')?.addEventListener('click', () => {
   const nomeAtual = String(state.names[0] || 'Jhon');
   const novoNome = window.prompt('Digite seu nome (máximo 18 caracteres):', nomeAtual);
   if (novoNome === null) return;
+  if (novoNome == null) return; // prompt pode retornar null ou undefined em navegadores/testes sem suporte
   const nomeLimpo = safe(novoNome.replace(/[<>]/g, '').trim().slice(0, 18), '').trim();
   if (!nomeLimpo) {
     mostrarStatusCriacao('⚠️ O nome não pode ficar vazio.');
@@ -1471,7 +1472,7 @@ setInterval(() => {
 $('back').addEventListener('click', () => {
   // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
   // acabou, sair direto é o esperado, sem precisar confirmar nada
-  if (net.isOnline() && state.running && !confirm('Quer sair da sala online? Ela não poderá ser retomada depois de sair.')) return;
+  if (net.isOnline() && state.running && !state.paused && !confirm('Quer sair da sala online? Ela não poderá ser retomada depois de sair.')) return;
   // Grava o estado mais recente antes de parar o loop; assim o Menu não apaga a partida.
   saveCurrentGame();
   // Atualiza o botão com o salvamento recém-gravado, não com o snapshot antigo da abertura da página.
