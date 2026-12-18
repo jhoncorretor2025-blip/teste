@@ -24,6 +24,18 @@ if nova == velha: sys.exit(f'A versão já é {velha}.')
 if tuple(map(int, nova.split('.'))) < tuple(map(int, velha.split('.'))):
     print(f'⚠️  {nova} é MENOR que a atual ({velha}) — os aparelhos com a versão maior podem não atualizar.')
 
+# Faz a pré-validação de TODOS os arquivos antes de gravar qualquer um.
+# Assim, uma versão ausente em um dos lugares nunca deixa a atualização pela metade.
+verificacoes = [
+    ('js/config.js', rf"(VERSION\\s*=\\s*')({re.escape(velha)})(')"),
+    ('sw.js', rf"(snake-arena-v){re.escape(velha)}"),
+    ('index.html', rf"(?<![\\d.@]){re.escape(velha)}(?![\\d.])"),
+]
+for caminho, padrao in verificacoes:
+    texto = (RAIZ / caminho).read_text(encoding='utf-8')
+    if not re.search(padrao, texto):
+        sys.exit(f'❌ não achei a versão antiga em {caminho} — nenhum arquivo foi alterado; confira na mão.')
+
 def troca(caminho, antes, depois, exato=True):
     p = RAIZ / caminho; t = p.read_text(encoding='utf-8')
     n = len(re.findall(antes, t))
