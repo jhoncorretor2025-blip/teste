@@ -46,7 +46,7 @@ def formatar(css):
             trecho_espaco = css[inicio_espaco:i]
             if trecho_espaco:
                 # Mantém a quebra se havia uma; caso contrário, mantém um espaço.
-                if '\\n' in trecho_espaco or '\\r' in trecho_espaco:
+                if '\n' in trecho_espaco or '\r' in trecho_espaco:
                     linha_nova()
                 else:
                     saida.append(' ')
