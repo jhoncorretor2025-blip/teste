@@ -37,10 +37,19 @@ def formatar(css):
 
     while i < n:
         c = css[i]
-        if c == '/' and css[i:i + 2] == '/*':                   # comentário: copia inteiro
+        if c == '/' and css[i:i + 2] == '/*':                   # comentário: preserva o texto e o espaço que o segue
             fim = css.find('*/', i + 2)
             fim = n if fim < 0 else fim + 2
-            saida.append(css[i:fim]); i = fim; pular_espacos(); linha_nova()
+            saida.append(css[i:fim]); i = fim
+            inicio_espaco = i
+            pular_espacos()
+            trecho_espaco = css[inicio_espaco:i]
+            if trecho_espaco:
+                # Mantém a quebra se havia uma; caso contrário, mantém um espaço.
+                if '\\n' in trecho_espaco or '\\r' in trecho_espaco:
+                    linha_nova()
+                else:
+                    saida.append(' ')
         elif c in '"\'':                                         # texto entre aspas: copia inteiro
             j = i + 1
             while j < n and css[j] != c:
