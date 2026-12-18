@@ -212,7 +212,8 @@ export function hostRoom(onReady, onFail, forcedId, options = {}) {
 
         if (roomPinRequired && msg.roomPin !== currentRoomPin) {
           try { conn.send({ type: 'wrongPin' }); } catch {}
-          setTimeout(() => { try { conn.close(); } catch {} }, 80);
+          // Dá tempo ao canal WebRTC confiável para entregar o aviso antes de fechar.
+          setTimeout(() => { try { conn.close(); } catch {} }, 300);
           return;
         }
         conn.__autenticada = true; // provou a senha (ou a sala não tem senha)
@@ -238,7 +239,8 @@ export function hostRoom(onReady, onFail, forcedId, options = {}) {
         // então bastava mandar "reconnectRequest" em vez de "joinRequest" pra furar a sala protegida.
         if (roomPinRequired && msg.roomPin !== currentRoomPin) {
           try { conn.send({ type: 'wrongPin' }); } catch {}
-          setTimeout(() => { try { conn.close(); } catch {} }, 80);
+          // Dá tempo ao canal WebRTC confiável para entregar o aviso antes de fechar.
+          setTimeout(() => { try { conn.close(); } catch {} }, 300);
           return;
         }
         conn.__autenticada = true;
