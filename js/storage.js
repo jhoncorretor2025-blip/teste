@@ -386,6 +386,17 @@ function loadAchievementProgress() {
   return progressoCache;
 }
 
+// Devolve uma cópia dos contadores reais para a galeria "quase lá".
+// A cópia impede que a tela altere por acidente o cache que será salvo no aparelho.
+export function getAchievementProgressSnapshot() {
+  const progress = loadAchievementProgress();
+  return {
+    ...progress,
+    themesUsed: Array.isArray(progress.themesUsed) ? [...progress.themesUsed] : [],
+    headsUsed: Array.isArray(progress.headsUsed) ? [...progress.headsUsed] : [],
+  };
+}
+
 function gravarProgressoAgora() {
   if (gravacaoPendente) { clearTimeout(gravacaoPendente); gravacaoPendente = null; }
   if (!progressoCache) return;
