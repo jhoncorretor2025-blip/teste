@@ -27,9 +27,9 @@ if tuple(map(int, nova.split('.'))) < tuple(map(int, velha.split('.'))):
 # Faz a pré-validação de TODOS os arquivos antes de gravar qualquer um.
 # Assim, uma versão ausente em um dos lugares nunca deixa a atualização pela metade.
 verificacoes = [
-    ('js/config.js', rf"(VERSION\\s*=\\s*')({re.escape(velha)})(')"),
+    ('js/config.js', rf"(VERSION\s*=\s*')({re.escape(velha)})(')"),
     ('sw.js', rf"(snake-arena-v){re.escape(velha)}"),
-    ('index.html', rf"(?<![\\d.@]){re.escape(velha)}(?![\\d.])"),
+    ('index.html', rf"(?<![\d.@]){re.escape(velha)}(?![\d.])"),
 ]
 for caminho, padrao in verificacoes:
     texto = (RAIZ / caminho).read_text(encoding='utf-8')
