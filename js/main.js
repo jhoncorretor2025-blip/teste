@@ -937,9 +937,15 @@ $('restart').addEventListener('click', () => {
 $('pause').addEventListener('click', () => state.paused = !state.paused);
 
 $('back').addEventListener('click', () => {
-  // Só pergunta se a partida ainda tá rolando de verdade — se já morreu ou o torneio
-  // acabou, sair direto é o esperado, sem precisar confirmar nada
-  if (state.running && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) return;
+  // Congela o tick antes da confirmação nativa. Se cancelar, restaura exatamente
+  // o estado de pausa anterior; assim a cobrinha não anda enquanto o diálogo está aberto.
+  const wasRunning = state.running;
+  const wasPaused = state.paused;
+  if (wasRunning && !wasPaused) state.paused = true;
+  if (wasRunning && !confirm('Tem certeza que quer sair da partida? O progresso dessa rodada não é salvo.')) {
+    if (!wasPaused) state.paused = false;
+    return;
+  }
   state.running = false;
   clearInterval(state.timer);
   clearSavedGame();
